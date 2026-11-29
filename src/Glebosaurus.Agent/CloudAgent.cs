@@ -87,6 +87,7 @@ internal static class CloudAgent
         using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
         var api = new SupabaseCloudApi(http, cloud.ProjectUrl, cloud.PublishableKey, token);
         var clock = TimeProvider.System;
+        var started = clock.GetTimestamp();
         var ledger = new LeaseLedger(clock);
         var sensorPolicy = new SensorLeasePolicy(clock, ledger);
         var notifierPolicy = new NotifierLockPolicy(clock, ledger, logger: logger);
@@ -97,11 +98,16 @@ internal static class CloudAgent
         // Agent bez radia nie przekazuje czujników do przydziału – nie ubiega się o żaden (i tak by ich nie słyszał).
         var sync = new CloudSync(api, store, hearing, ledger, sensorPolicy, notifierPolicy,
             () => radio is null ? [] : configSource.Current?.Config.Sensors.Select(s => s.Id).ToList() ?? [],
-            // Na Linuksie (Raspberry Pi) także temperatura procesora – nadawca pokazuje ją w raporcie (sekcja „Urządzenia”).
-            () => new AgentStatus(AppInfo.Version, OperatingSystem.IsWindows() ? "windows" : "linux", bluetooth)
-            {
-                CpuTemperatureCelsius = OperatingSystem.IsLinux() ? LinuxThermal.CpuTemperatureCelsius() : null
-            },
+            // Na Linuksie (Raspberry Pi) także temperatura procesora i czasy pracy – nadawca pokazuje je w raporcie (sekcja
+            // „Urządzenia”). Komputer z Windows ich nie zgłasza (nie ma go w tej sekcji).
+            () => OperatingSystem.IsLinux()
+                ? new AgentStatus(AppInfo.Version, "linux", bluetooth)
+                {
+                    CpuTemperatureCelsius = LinuxThermal.CpuTemperatureCelsius(),
+                    BootedSecondsAgo = LinuxUptime.Seconds(),
+                    AgentStartedSecondsAgo = (long)clock.GetElapsedTime(started).TotalSeconds
+                }
+                : new AgentStatus(AppInfo.Version, OperatingSystem.IsWindows() ? "windows" : "linux", bluetooth),
             clock, logger);
         // Parowanie zdalne ze strony w chmurze (faza 3d): na razie tylko Windows (Linux po 2.3b, Android później) – radio
         // na wyłączność, odczyty stają na czas parowania.

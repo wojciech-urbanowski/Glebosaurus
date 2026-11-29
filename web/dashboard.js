@@ -253,18 +253,40 @@ function alertCard(alert) {
   return card;
 }
 
+// Czas trwania jak AgentDevice.Duration w Core: „< 1 min”, „45 min”, „5 h 20 min”, „3 d 4 h”, od tygodnia „12 dni”.
+function duration(seconds) {
+  const minutes = Math.floor(seconds / 60);
+  const hours = Math.floor(minutes / 60);
+  const days = Math.floor(hours / 24);
+  if (minutes < 1) return '< 1 min';
+  if (hours < 1) return `${minutes} min`;
+  if (days < 1) return minutes % 60 === 0 ? `${hours} h` : `${hours} h ${minutes % 60} min`;
+  if (days < 7) return hours % 24 === 0 ? `${days} d` : `${days} d ${hours % 24} h`;
+  return `${days} dni`;
+}
+
+// Od kiedy telefon jest na baterii albo na ładowarce (z chwili ostatniej synchronizacji); null, gdy nie wiadomo.
+function powerText(status) {
+  if (typeof status.charging !== 'boolean' || typeof status.powerChangedSecondsAgo !== 'number') return null;
+  return `${status.charging ? 'na ładowarce' : 'na baterii'} od ${duration(status.powerChangedSecondsAgo)}`;
+}
+
 function deviceText(status) {
   if (!status) return null;
   const parts = [];
   if (status.platform) parts.push(PLATFORMS[status.platform] || status.platform);
   if (status.version) parts.push(`wersja ${status.version}`);
   if (status.batteryPercent !== undefined) parts.push(`bateria ${status.batteryPercent}%${status.charging ? ' (ładuje)' : ''}`);
+  const power = powerText(status);
+  if (power) parts.push(power);
   if (status.batteryTemperatureCelsius !== undefined) parts.push(`akumulator ${num1.format(status.batteryTemperatureCelsius)} °C`);
   if (status.cpuTemperatureCelsius !== undefined) parts.push(`procesor ${num1.format(status.cpuTemperatureCelsius)} °C`);
   if (status.network) {
     const network = NETWORKS[status.network] || status.network;
     parts.push(status.network === 'wifi' && status.wifiDbm !== undefined ? `${network} ${dbm(status.wifiDbm)}` : network);
   }
+  if (typeof status.bootedSecondsAgo === 'number') parts.push(`włączony od ${duration(status.bootedSecondsAgo)}`);
+  if (typeof status.agentStartedSecondsAgo === 'number') parts.push(`program od ${duration(status.agentStartedSecondsAgo)}`);
   return parts.join(' · ');
 }
 
@@ -438,6 +460,7 @@ function agentRow(agent) {
   parts.push(agent.lastSeenAt ? ago(agent.lastSeenAt) : 'jeszcze nigdy');
   const battery = agent.status?.batteryPercent;
   if (battery !== undefined && battery !== null) parts.push(`bateria ${battery}%`);
+  if (agent.status?.charging === false && powerText(agent.status)) parts.push(powerText(agent.status));
   return h('div', 'agent-row', h('span', `dot dot-${agentTone(agent)}`), h('strong', null, agent.name), h('span', 'muted', parts.join(' · ')));
 }
 

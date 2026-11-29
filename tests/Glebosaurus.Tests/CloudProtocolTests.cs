@@ -29,6 +29,14 @@ public sealed class CloudProtocolTests
         var pi = JsonSerializer.SerializeToNode(new SyncRequest(new AgentStatus("0.2.6", "linux") { CpuTemperatureCelsius = 47.2 }),
             CloudJsonContext.Default.SyncRequest)!;
         Assert.Equal(47.2, (double)pi["status"]!["cpuTemperatureCelsius"]!);
+        Assert.False(pi["status"]!.AsObject().ContainsKey("bootedSecondsAgo"));
+        // Czasy pracy (migracja 20261129120000).
+        var uptime = JsonSerializer.SerializeToNode(new SyncRequest(new AgentStatus("0.4.2", "android")
+        {
+            BootedSecondsAgo = 1036800, AgentStartedSecondsAgo = 10800, PowerChangedSecondsAgo = 108000
+        }), CloudJsonContext.Default.SyncRequest)!["status"]!;
+        Assert.Equal((1036800L, 10800L, 108000L),
+            ((long)uptime["bootedSecondsAgo"]!, (long)uptime["agentStartedSecondsAgo"]!, (long)uptime["powerChangedSecondsAgo"]!));
         Assert.Equal(12.5, (double)json["sightings"]![0]!["heardSecondsAgo"]!);
         Assert.False(json["sightings"]![0]!.AsObject().ContainsKey("lastSuccessSecondsAgo"));
         var reading = json["readings"]![0]!;
@@ -58,7 +66,8 @@ public sealed class CloudProtocolTests
                                     "charging": true, "network": "wifi", "wifiDbm": -58, "thermalStatus": "light"}},
                         {"name": "pi", "canSendMail": true, "senderPriority": 1, "lastSeenSecondsAgo": null, "status": null},
                         {"name": "rasp3", "canSendMail": true, "senderPriority": 1, "lastSeenSecondsAgo": 5,
-                         "status": {"version": "0.2.6", "platform": "linux", "ble": "wyłączony", "cpuTemperatureCelsius": 47.2}}]}
+                         "status": {"version": "0.2.6", "platform": "linux", "ble": "wyłączony", "cpuTemperatureCelsius": 47.2,
+                                    "bootedSecondsAgo": 3542400, "agentStartedSecondsAgo": 183600}}]}
             """;
 
         var response = JsonSerializer.Deserialize(json, CloudJsonContext.Default.SyncResponse)!;
@@ -78,7 +87,8 @@ public sealed class CloudProtocolTests
             BatteryPercent = 80, BatteryTemperatureCelsius = 31.5, Charging = true, Network = "wifi", WifiDbm = -58, ThermalStatus = "light"
         }, response.Agents[0].Status);
         Assert.Null(response.Agents[1].Status);
-        Assert.Equal(new AgentStatus("0.2.6", "linux", "wyłączony") { CpuTemperatureCelsius = 47.2 }, response.Agents[2].Status);
+        Assert.Equal(new AgentStatus("0.2.6", "linux", "wyłączony") { CpuTemperatureCelsius = 47.2, BootedSecondsAgo = 3542400, AgentStartedSecondsAgo = 183600 },
+            response.Agents[2].Status);
     }
 
     [Fact]

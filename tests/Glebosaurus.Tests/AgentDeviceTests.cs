@@ -2,7 +2,8 @@ using Glebosaurus.Core.Cloud;
 
 namespace Glebosaurus.Tests;
 
-/// <summary>Raspberry Pi w sygnale życia (temperatura procesora) i wybór urządzeń do sekcji „Urządzenia” raportu.</summary>
+/// <summary>Raspberry Pi w sygnale życia (temperatura procesora, czas od uruchomienia), czasy pracy i zasilania w opisie
+/// urządzenia i wybór urządzeń do sekcji „Urządzenia” raportu.</summary>
 public sealed class AgentDeviceTests : IDisposable
 {
     private static readonly DateTimeOffset ServerTime = new(2026, 11, 20, 6, 0, 0, TimeSpan.Zero);
@@ -24,6 +25,48 @@ public sealed class AgentDeviceTests : IDisposable
         Assert.Equal(expected, device.Warnings);
         Assert.Contains(new DeviceDetail("Temperatura", $"{text} (procesor)"), device.Details);
         Assert.Equal("Glebosaurus 0.2.6 · Linux", device.Program);
+    }
+
+    [Theory]
+    [InlineData(0, "< 1 min")]
+    [InlineData(59, "< 1 min")]
+    [InlineData(60, "1 min")]
+    [InlineData(3599, "59 min")]
+    [InlineData(3600, "1 h")]
+    [InlineData(5 * 3600 + 20 * 60 + 59, "5 h 20 min")]
+    [InlineData(86400, "1 d")]
+    [InlineData(3 * 86400 + 4 * 3600 + 59 * 60, "3 d 4 h")]
+    [InlineData(7 * 86400 - 1, "6 d 23 h")]
+    [InlineData(7 * 86400, "7 dni")]
+    [InlineData(412 * 86400 + 3600, "412 dni")]
+    public void Duration_ShortForms(long seconds, string text) => Assert.Equal(text, AgentDevice.Duration(TimeSpan.FromSeconds(seconds)));
+
+    [Fact]
+    public void Details_ShowTimeOnBatteryOrCharger_AndUptime()
+    {
+        var phone = AgentDevice.Describe(new AgentStatus("0.4.2", "android", "ok")
+        {
+            BatteryPercent = 64, Charging = false, PowerChangedSecondsAgo = 30 * 3600, BootedSecondsAgo = 12 * 86400, AgentStartedSecondsAgo = 3 * 3600
+        });
+        Assert.Equal([new("Bateria", "64 % · bez ładowarki od 1 d 6 h"), new("Bluetooth", "ok"),
+            new DeviceDetail("Czas pracy", "włączony od 12 dni · program od 3 h")], phone.Details);
+
+        var charging = AgentDevice.Describe(new AgentStatus("0.4.2", "android") { BatteryPercent = 97, Charging = true, PowerChangedSecondsAgo = 5 * 3600 });
+        Assert.Equal([new DeviceDetail("Bateria", "97 % · na ładowarce od 5 h")], charging.Details);
+
+        // Początek nieznany (telefon nie widział zmiany) – samo „bez ładowarki”; Pi bez /proc/uptime – sam czas programu.
+        var unknown = AgentDevice.Describe(new AgentStatus("0.4.2", "android") { BatteryPercent = 50, Charging = false });
+        Assert.Equal([new DeviceDetail("Bateria", "50 % · bez ładowarki")], unknown.Details);
+        var pi = AgentDevice.Describe(new AgentStatus("0.4.2", "linux") { AgentStartedSecondsAgo = 120 });
+        Assert.Equal([new DeviceDetail("Czas pracy", "program od 2 min")], pi.Details);
+    }
+
+    [Fact]
+    public void Elapsed_AddsTimeSinceReport_AndIgnoresNegative()
+    {
+        Assert.Equal(TimeSpan.FromSeconds(150), AgentDevice.Elapsed(60, TimeSpan.FromSeconds(90)));
+        Assert.Null(AgentDevice.Elapsed(-5));
+        Assert.Null(AgentDevice.Elapsed(null, TimeSpan.FromHours(1)));
     }
 
     [Fact]
@@ -109,4 +152,23 @@ public sealed class AgentDeviceTests : IDisposable
     [Fact]
     public void Thermal_NullWithoutThermalZones() =>
         Assert.Null(LinuxThermal.CpuTemperatureCelsius(Path.Combine(thermal.FullName, "brak")));
+
+    // ---- Czas od uruchomienia na Linuksie ------------------------------------------------------------------------------
+
+    [Theory]
+    [InlineData("1062645.37 4113201.29\n", 1062645L)]
+    [InlineData("42.99 10.00", 42L)]
+    [InlineData("", null)]
+    [InlineData("-3.0 1.0", null)]
+    [InlineData("abc def", null)]
+    public void Uptime_ReadsFirstNumberOfProcUptime(string content, long? seconds)
+    {
+        var path = Path.Combine(thermal.FullName, "uptime");
+        File.WriteAllText(path, content);
+
+        Assert.Equal(seconds, LinuxUptime.Seconds(path));
+    }
+
+    [Fact]
+    public void Uptime_NullWithoutFile() => Assert.Null(LinuxUptime.Seconds(Path.Combine(thermal.FullName, "brak")));
 }

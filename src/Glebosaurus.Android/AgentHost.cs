@@ -71,6 +71,7 @@ internal sealed class AgentHost
         });
         logger = Loggers.CreateLogger("Glebosaurus");
         Radio = new AndroidRadio(context, logger);
+        Power = new PowerSourceTracker(new PowerSourceFile(Storage.PowerSourcePath), TimeProvider.System);
     }
 
     public static AgentHost Get(Context context)
@@ -82,6 +83,10 @@ internal sealed class AgentHost
     public RecentLogProvider RecentLog { get; }
     public ILoggerFactory Loggers { get; }
     public AndroidRadio Radio { get; }
+
+    /// <summary>Od kiedy telefon jest na baterii albo na ładowarce – jedno śledzenie na proces (ekran i synchronizacja).</summary>
+    public PowerSourceTracker Power { get; }
+
     public HostState State => state;
     public bool IsRunning => loop is { IsCompleted: false };
 
@@ -127,7 +132,7 @@ internal sealed class AgentHost
     public async Task<IReadOnlyList<ScreenSection>?> ScreenAsync(CancellationToken cancellationToken)
     {
         if (await StatusAsync(cancellationToken) is not { } status) return null;
-        return AgentScreenText.Build(status, PhoneState.Read(context, Radio.State), TimeZoneInfo.Local);
+        return AgentScreenText.Build(status, PhoneState.Read(context, Radio.State, Power), TimeZoneInfo.Local);
     }
 
     /// <summary>Jedno zdanie do stałego powiadomienia – ze stanu w pamięci, bez bazy i bez zapytań do chmury.</summary>
@@ -255,7 +260,7 @@ internal sealed class AgentHost
         await store.InitializeAsync(cancellationToken);
         var sync = new CloudSync(api, store, hearing, ledger, sensorPolicy, notifierPolicy,
             () => configSource.Current?.Config.Sensors.Select(s => s.Id).ToList() ?? [],
-            () => PhoneState.Read(context, Radio.State), clock, logger);
+            () => PhoneState.Read(context, Radio.State, Power), clock, logger);
         var collector = new CollectorEngine(() => configSource.Current, store,
             new ListenThenReadSensorReader<AndroidFound>(Radio, clock, logger, ListenRetryPause), Radio, sensorPolicy, hearing, api,
             Storage.LogFiles, clock, logger);

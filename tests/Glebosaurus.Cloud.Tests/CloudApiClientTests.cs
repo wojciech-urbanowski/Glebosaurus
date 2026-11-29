@@ -70,7 +70,7 @@ public sealed class CloudApiClientTests(CloudDatabase db) : IDisposable
         var heartbeat = new AgentStatus("0.2.0-test", "android", "ok")
         {
             BatteryPercent = 80, BatteryTemperatureCelsius = 31.5, Charging = true, Network = "wifi", WifiDbm = -58, ThermalStatus = "none",
-            CpuTemperatureCelsius = 41.5
+            CpuTemperatureCelsius = 41.5, BootedSecondsAgo = 1036800, AgentStartedSecondsAgo = 10800, PowerChangedSecondsAgo = 18000
         };
         var sync = await api.SyncAsync(new SyncRequest(heartbeat)
         {

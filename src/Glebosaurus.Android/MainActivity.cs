@@ -224,7 +224,7 @@ public sealed class MainActivity : Activity
             {
                 if (sections is null) AddSection("Agent", [AgentHost.Describe(host.State), .. EnrollmentHint()], host.State.Phase is HostPhase.Revoked or HostPhase.Retrying);
                 else foreach (var section in sections) AddSection(section.Title, section.Lines, section.Warning);
-                if (sections is null && AgentScreenText.PhoneSection(PhoneState.Read(this, host.Radio.State)) is { } phone)
+                if (sections is null && AgentScreenText.PhoneSection(PhoneState.Read(this, host.Radio.State, host.Power)) is { } phone)
                     AddSection(phone.Title, phone.Lines, phone.Warning);
             }
             ShowSetup();

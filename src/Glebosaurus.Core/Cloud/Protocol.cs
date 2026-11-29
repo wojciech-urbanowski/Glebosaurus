@@ -49,6 +49,19 @@ public sealed record AgentStatus(string Version, string Platform, string? Ble = 
     /// <summary>Temperatura procesora (agent na Linuksie, np. Raspberry Pi – <see cref="LinuxThermal"/>; od migracji
     /// 20261120120000).</summary>
     public double? CpuTemperatureCelsius { get; init; }
+
+    // Czasy pracy (telefon i Raspberry Pi; od migracji 20261129120000) – w sekundach wstecz od chwili wysłania, jak inne
+    // czasy protokołu (zegar agenta może się rozjechać z bazą).
+
+    /// <summary>Od tylu sekund działa urządzenie (od uruchomienia systemu; na telefonie razem z głębokim uśpieniem).</summary>
+    public long? BootedSecondsAgo { get; init; }
+
+    /// <summary>Od tylu sekund działa program agenta (proces <c>run</c>, na telefonie proces aplikacji).</summary>
+    public long? AgentStartedSecondsAgo { get; init; }
+
+    /// <summary>Od tylu sekund trwa obecny stan zasilania telefonu (<see cref="Charging"/>): na baterii od odłączenia ładowarki
+    /// albo na ładowarce od podłączenia – <see cref="PowerSourceTracker"/>; null, gdy nie wiadomo.</summary>
+    public long? PowerChangedSecondsAgo { get; init; }
 }
 
 /// <summary>Słyszenie czujnika przez agenta. Czasy względne („tyle sekund temu”), bo zegar agenta może się rozjechać z bazą.</summary>
@@ -317,6 +330,7 @@ public interface ICloudApi
 [JsonSerializable(typeof(CommandCreateResult))]
 [JsonSerializable(typeof(LogPutResult))]
 [JsonSerializable(typeof(List<AgentLog>))]
+[JsonSerializable(typeof(PowerSourceRecord))]
 [JsonSerializable(typeof(JsonObject))]
 [JsonSerializable(typeof(bool))]
 [JsonSerializable(typeof(int))]

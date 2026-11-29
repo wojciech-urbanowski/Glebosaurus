@@ -78,12 +78,17 @@ public static class MailSamples
     [
         new("telefon-ogród", new AgentStatus(AppInfo.Version, "android", "ok")
         {
-            BatteryPercent = 22, Charging = false, BatteryTemperatureCelsius = -2, ThermalStatus = "none", Network = "wifi", WifiDbm = -64
+            BatteryPercent = 22, Charging = false, BatteryTemperatureCelsius = -2, ThermalStatus = "none", Network = "wifi", WifiDbm = -64,
+            PowerChangedSecondsAgo = 30 * 3600 + 600, BootedSecondsAgo = 12 * 86400 + 5 * 3600, AgentStartedSecondsAgo = 3 * 3600 + 600
         }, now.AddMinutes(-1), Silent: false),
-        new("pi-strych", new AgentStatus(AppInfo.Version, "linux", "bez Bluetooth") { CpuTemperatureCelsius = 47.2 }, now.AddSeconds(-20), Silent: false),
+        new("pi-strych", new AgentStatus(AppInfo.Version, "linux", "bez Bluetooth")
+        {
+            CpuTemperatureCelsius = 47.2, BootedSecondsAgo = 41 * 86400 + 7200, AgentStartedSecondsAgo = 2 * 86400 + 3 * 3600
+        }, now.AddSeconds(-20), Silent: false),
         new("telefon-salon", new AgentStatus(AppInfo.Version, "android", "ok")
         {
-            BatteryPercent = 64, Charging = true, BatteryTemperatureCelsius = 24.5, ThermalStatus = "none", Network = "wifi", WifiDbm = -52
+            BatteryPercent = 64, Charging = true, BatteryTemperatureCelsius = 24.5, ThermalStatus = "none", Network = "wifi", WifiDbm = -52,
+            PowerChangedSecondsAgo = 5 * 3600, BootedSecondsAgo = 4 * 86400, AgentStartedSecondsAgo = 4 * 86400 - 300
         }, now.AddHours(-3), Silent: true)
     ];
 

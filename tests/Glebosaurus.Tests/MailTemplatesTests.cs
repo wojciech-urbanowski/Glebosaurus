@@ -209,6 +209,43 @@ public class MailTemplatesTests
     }
 
     [Fact]
+    public void Report_DevicesShowUptime_AndTimeOnBattery()
+    {
+        var phone = new DeviceSnapshot("mi11", new AgentStatus("0.4.2", "android", "ok")
+        {
+            BatteryPercent = 64, BatteryTemperatureCelsius = 18.5, Charging = false, Network = "wifi",
+            PowerChangedSecondsAgo = 30 * 3600 - 60, BootedSecondsAgo = 12 * 86400, AgentStartedSecondsAgo = 3 * 3600 - 60
+        }, Now.AddMinutes(-1), false);
+        var pi = new DeviceSnapshot("rasp3", new AgentStatus("0.4.2", "linux", "wyłączony")
+        {
+            CpuTemperatureCelsius = 47.2, BootedSecondsAgo = 41 * 86400, AgentStartedSecondsAgo = 2 * 86400 + 3 * 3600
+        }, Now.AddSeconds(-20), false);
+        var silent = new DeviceSnapshot("stary", new AgentStatus("0.4.2", "android", "ok")
+        {
+            BatteryPercent = 80, Charging = true, PowerChangedSecondsAgo = 5 * 3600, BootedSecondsAgo = 4 * 86400
+        }, Now.AddHours(-3), true);
+
+        var message = Report([Snapshot("Monstera", 50)], pi, phone, silent);
+        var text = Lf(message.TextBody);
+
+        // Łączące się urządzenie: czas od synchronizacji doliczony (minuta); milczące – z ostatniego kontaktu.
+        Assert.Contains("mi11 (telefon) – OK\n  bateria 64%\n  bez ładowarki od 1 d 6 h\n  temp. akumulatora 18,5 °C\n" +
+            "  włączony od 12 dni\n  program od 3 h\n  kontakt 1 min temu\n", text);
+        Assert.Contains("rasp3 (Raspberry Pi) – OK\n  temp. procesora 47,2 °C\n  bez baterii (zasilacz)\n  włączony od 41 dni\n" +
+            "  program od 2 d 3 h\n  kontakt przed chwilą\n", text);
+        Assert.Contains("stary (telefon) – milczy\n  bateria 80%\n  na ładowarce od 5 h\n  temp. akumulatora –\n  włączony od 4 d\n", text);
+
+        var html = message.HtmlBody;
+        foreach (var part in new[] { ">Na baterii<", ">1 d 6 h<", ">Ładowarka<", ">tak<", ">Włączony<", ">41 dni<",
+                     "Telefon · Glebosaurus 0.4.2 · włączony od 12 dni, program od 3 h · kontakt 1 min temu",
+                     "Raspberry Pi · Glebosaurus 0.4.2 · program od 2 d 3 h · kontakt przed chwilą",
+                     "Telefon · Glebosaurus 0.4.2 · włączony od 4 d · ostatni kontakt 3 h temu" })
+            Assert.Contains(part, html);
+        foreach (var line in message.TextBody.Split('\n'))
+            Assert.True(line.TrimEnd('\r').Length <= 40, $"Za długi wiersz ({line.Length} znaków): {line}");
+    }
+
+    [Fact]
     public void Report_DeviceProblemsCountAsRemarks_SilentFirst()
     {
         var message = Report([Snapshot("Monstera", 50)], Pi("rasp3"), Phone("mi11", battery: 22, temperature: -2), Phone("stary", silent: true));

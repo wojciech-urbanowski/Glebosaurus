@@ -15,7 +15,8 @@ zbieracz, 9 czujników):
   zaległe pomiary z pamięci czujnika, nasłuch na przemian z odczytem;
 - chmura Supabase na darmowym planie: konfiguracja i sekrety w chmurze, wielu agentów z dzierżawami czujników, blokada
   nadawcy i kolejka maili bez duplikatów, strażnik healthchecks.io, codzienna kopia zapasowa;
-- maile pod telefon: alerty, raporty z wykresem 3 dób i stanem telefonów i Raspberry Pi (bateria, temperatura), log
+- maile pod telefon: alerty, raporty z wykresem 3 dób i stanem telefonów i Raspberry Pi (bateria, temperatura; w kodzie od
+  2026-11-29, niewydane: czas od włączenia i od startu programu, telefon – czas na baterii), log
   administratora, „agent milczy”;
 - agent na Windows jako usługa bez okna z samoaktualizacją z wydań GitHuba; lokalny panel WWW (HTTPS, hasło) z wykresami,
   odczytem i raportem na żądanie;
@@ -37,7 +38,7 @@ zbieracz, 9 czujników):
 | Usługa Windows | strażnik co godzinę; aktualizacja o 03:30; uśpienie i wybudzenie; wylogowanie w trakcie odczytu; utrata adaptera BLE; usuwanie starych dzienników |
 | Panel WWW | wejście z telefonu w sieci domowej (reguła Zapory) |
 | Strona w chmurze | z wydaniem 0.2.8: próbny mail, wyciszenia i potwierdzenia w mailach nadawcy, archiwum maili; edytor na żywo (zapisy poza wyciszeniem czujnika); parowanie zdalne i `pair` po przeniesieniu kroków BLE – przy czujniku |
-| Android | noc i tydzień pracy; przejęcie czujników po wyłączeniu komputera; błąd GATT 133; APK z CI |
+| Android | noc i tydzień pracy; przejęcie czujników po wyłączeniu komputera; błąd GATT 133; APK z CI; czas na baterii po odłączeniu ładowarki i po restarcie telefonu (kod z 2026-11-29) |
 | Raspberry Pi | 2.3a (nadawca bez Bluetooth): instalacja na Pi, tydzień pracy 24/7, przejęcie blokady w obie strony, samoaktualizacja z nocnego timera (z prawdziwego wydania uruchomiona ręcznie – 0.2.8 ✔ 2026-11-21), powrót poprzedniej wersji przy zepsutym wydaniu; 2.3b (czujniki) – wszystko |
 | Czujnik | kalibracja wilgotności; profil `ojzlzzsw`; czy niesparowany czujnik zawsze milknie po oknie 20 s |
 | Flower Care | (wydanie 0.4.0 i migracja na prawdziwym projekcie ✔ 2026-11-24; odczyty na żądanie z chmury przez bestia5, z historią z pamięci czujnika ✔ 2026-11-25) zwykłe odczyty co odstęp w dłuższej pracy; kolejność i pojemność pamięci historii (pierwsze rekordy po godzinie od włożenia baterii); odczyt na telefonie (APK); bateria przy odczycie co 2 h; próg podlania w skali tego czujnika |

@@ -24,6 +24,9 @@ internal sealed class AgentStorage(Context context)
     public string TokenPath => Path.Combine(Directory, "glebosaurus-cloud.token");
     public string ConfigCachePath => Path.Combine(Directory, "glebosaurus-cloud-config.bin");
 
+    /// <summary>Od kiedy telefon jest na baterii albo na ładowarce (<c>PowerSourceFile</c>) – przeżywa aktualizację i restart.</summary>
+    public string PowerSourcePath => Path.Combine(Directory, "power-source.json");
+
     public ILocalProtector Protector { get; } = new KeystoreProtector();
 
     public AgentTokenStore Tokens => new(TokenPath, Protector);

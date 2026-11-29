@@ -9,7 +9,8 @@ public sealed record DeviceDetail(string Label, string Value);
 
 /// <summary>Urządzenie agenta z jego ostatniego sygnału życia, gotowe do pokazania.</summary>
 /// <param name="Program">Np. „Glebosaurus 0.2.2 · Android”.</param>
-/// <param name="Details">Bateria, temperatura, sieć, Bluetooth – tylko to, co agent zgłosił.</param>
+/// <param name="Details">Bateria (z czasem na baterii albo na ładowarce), temperatura, sieć, Bluetooth, czas pracy – tylko to, co
+/// agent zgłosił.</param>
 /// <param name="Warnings">Co wymaga uwagi: gorący albo zmarznięty akumulator, przegrzanie, słaba bateria bez ładowarki, brak
 /// Wi-Fi, gorący procesor.</param>
 public sealed record AgentDeviceStatus(string Program, IReadOnlyList<DeviceDetail> Details, IReadOnlyList<string> Warnings);
@@ -63,7 +64,8 @@ public static class AgentDevice
         var details = new List<DeviceDetail>();
         var battery = new List<string>();
         if (status.BatteryPercent is { } percent) battery.Add(string.Create(CultureInfo.InvariantCulture, $"{percent} %"));
-        if (status.Charging is { } charging) battery.Add(charging ? "na ładowarce" : "bez ładowarki");
+        if (status.Charging is { } charging)
+            battery.Add((charging ? "na ładowarce" : "bez ładowarki") + (Elapsed(status.PowerChangedSecondsAgo) is { } since ? $" od {Duration(since)}" : ""));
         if (battery.Count > 0) details.Add(new("Bateria", string.Join(" · ", battery)));
 
         var temperature = new List<string>();
@@ -74,7 +76,37 @@ public static class AgentDevice
 
         if (NetworkText(status) is { } network) details.Add(new("Sieć", network));
         if (status.Ble is { Length: > 0 } ble) details.Add(new("Bluetooth", ble));
+        if (UptimeText(status) is { } uptime) details.Add(new("Czas pracy", uptime));
         return details;
+    }
+
+    /// <summary>„włączony od 12 dni · program od 3 h” – tylko to, co agent zgłosił; null, gdy nic.</summary>
+    /// <param name="sinceReport">Czas od synchronizacji, która przyniosła sygnał życia (dolicza się do obu czasów).</param>
+    public static string? UptimeText(AgentStatus status, TimeSpan sinceReport = default, string separator = " · ") =>
+        UptimeParts(status, sinceReport) is { Count: > 0 } parts ? string.Join(separator, parts) : null;
+
+    /// <summary>„włączony od 12 dni”, „program od 3 h” – osobno (wersja tekstowa maila ma krótkie wiersze).</summary>
+    public static IReadOnlyList<string> UptimeParts(AgentStatus status, TimeSpan sinceReport = default)
+    {
+        var parts = new List<string>();
+        if (Elapsed(status.BootedSecondsAgo, sinceReport) is { } booted) parts.Add($"włączony od {Duration(booted)}");
+        if (Elapsed(status.AgentStartedSecondsAgo, sinceReport) is { } started) parts.Add($"program od {Duration(started)}");
+        return parts;
+    }
+
+    /// <summary>Czas z sygnału życia (sekundy wstecz) powiększony o czas od tamtej synchronizacji; null dla braku albo wartości
+    /// ujemnej.</summary>
+    public static TimeSpan? Elapsed(long? secondsAgo, TimeSpan sinceReport = default) =>
+        secondsAgo is { } seconds && seconds >= 0 ? TimeSpan.FromSeconds(seconds) + sinceReport : null;
+
+    /// <summary>Czas trwania: „&lt; 1 min”, „45 min”, „5 h 20 min”, „3 d 4 h”, od tygodnia „12 dni”.</summary>
+    public static string Duration(TimeSpan span)
+    {
+        if (span < TimeSpan.FromMinutes(1)) return "< 1 min";
+        if (span < TimeSpan.FromHours(1)) return $"{(int)span.TotalMinutes} min";
+        if (span < TimeSpan.FromDays(1)) return span.Minutes == 0 ? $"{(int)span.TotalHours} h" : $"{(int)span.TotalHours} h {span.Minutes} min";
+        if (span < TimeSpan.FromDays(7)) return span.Hours == 0 ? $"{(int)span.TotalDays} d" : $"{(int)span.TotalDays} d {span.Hours} h";
+        return $"{(int)span.TotalDays} dni";
     }
 
     public static IReadOnlyList<string> Warnings(AgentStatus status)

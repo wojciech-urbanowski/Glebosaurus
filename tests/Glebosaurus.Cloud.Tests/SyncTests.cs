@@ -150,7 +150,8 @@ public sealed class SyncTests(CloudDatabase db)
             ["status"] = new JsonObject
             {
                 ["version"] = "0.2.3", ["platform"] = "android", ["ble"] = "ok", ["batteryPercent"] = 80, ["batteryTemperatureCelsius"] = 31.46,
-                ["charging"] = true, ["network"] = "wifi", ["wifiDbm"] = -58, ["thermalStatus"] = "light", ["inne"] = "nie przechodzi"
+                ["charging"] = true, ["network"] = "wifi", ["wifiDbm"] = -58, ["thermalStatus"] = "light", ["inne"] = "nie przechodzi",
+                ["bootedSecondsAgo"] = 1036800, ["agentStartedSecondsAgo"] = 10800.7, ["powerChangedSecondsAgo"] = 108000
             }
         });
         // Zły typ albo wartość spoza zakresu nie może zepsuć innym agentom synchronizacji – pole znika.
@@ -159,13 +160,18 @@ public sealed class SyncTests(CloudDatabase db)
             ["status"] = new JsonObject
             {
                 ["version"] = "0.2.3", ["platform"] = "windows", ["ble"] = 1, ["batteryPercent"] = "80", ["batteryTemperatureCelsius"] = 400,
-                ["charging"] = "tak", ["network"] = "5g", ["wifiDbm"] = 12.5, ["thermalStatus"] = 3, ["cpuTemperatureCelsius"] = 400
+                ["charging"] = "tak", ["network"] = "5g", ["wifiDbm"] = 12.5, ["thermalStatus"] = 3, ["cpuTemperatureCelsius"] = 400,
+                ["bootedSecondsAgo"] = -1, ["agentStartedSecondsAgo"] = "10800", ["powerChangedSecondsAgo"] = 1e12
             }
         });
-        // Raspberry Pi: temperatura procesora (migracja 20261120120000).
+        // Raspberry Pi: temperatura procesora (migracja 20261120120000) i czasy pracy (20261129120000).
         await s.SyncAsync(pi, s.T0, new()
         {
-            ["status"] = new JsonObject { ["version"] = "0.2.6", ["platform"] = "linux", ["ble"] = "wyłączony", ["cpuTemperatureCelsius"] = 47.26 }
+            ["status"] = new JsonObject
+            {
+                ["version"] = "0.2.6", ["platform"] = "linux", ["ble"] = "wyłączony", ["cpuTemperatureCelsius"] = 47.26,
+                ["bootedSecondsAgo"] = 3542400, ["agentStartedSecondsAgo"] = 183600
+            }
         });
         await s.SyncAsync(odd, s.T0, new() { ["status"] = new JsonObject { ["ble"] = "ok", ["batteryPercent"] = 50 } });   // bez wersji
 
@@ -173,8 +179,11 @@ public sealed class SyncTests(CloudDatabase db)
         var agents = (await s.SyncAsync(await s.AgentAsync("panel"), s.At(Minute))).GetProperty("agents");
 
         var phoneStatus = agents.Single("name", phone.Name).GetProperty("status");
-        Assert.Equal(["batteryPercent", "batteryTemperatureCelsius", "ble", "charging", "network", "platform", "thermalStatus", "version", "wifiDbm"],
+        Assert.Equal(["agentStartedSecondsAgo", "batteryPercent", "batteryTemperatureCelsius", "ble", "bootedSecondsAgo", "charging", "network",
+                "platform", "powerChangedSecondsAgo", "thermalStatus", "version", "wifiDbm"],
             phoneStatus.EnumerateObject().Select(p => p.Name).Order(StringComparer.Ordinal).ToArray());
+        Assert.Equal((1036800L, 10800L, 108000L), (phoneStatus.GetProperty("bootedSecondsAgo").GetInt64(),
+            phoneStatus.GetProperty("agentStartedSecondsAgo").GetInt64(), phoneStatus.GetProperty("powerChangedSecondsAgo").GetInt64()));
         Assert.Equal((80, 31.5, true, -58), (phoneStatus.GetProperty("batteryPercent").GetInt32(),
             phoneStatus.GetProperty("batteryTemperatureCelsius").GetDouble(), phoneStatus.GetProperty("charging").GetBoolean(),
             phoneStatus.GetProperty("wifiDbm").GetInt32()));
@@ -183,7 +192,7 @@ public sealed class SyncTests(CloudDatabase db)
             agents.Single("name", pc.Name).GetProperty("status").EnumerateObject().Select(p => p.Name).Order(StringComparer.Ordinal).ToArray());
         Assert.Equal(JsonValueKind.Null, agents.Single("name", odd.Name).GetProperty("status").ValueKind);
         var piStatus = agents.Single("name", pi.Name).GetProperty("status");
-        Assert.Equal(["ble", "cpuTemperatureCelsius", "platform", "version"],
+        Assert.Equal(["agentStartedSecondsAgo", "ble", "bootedSecondsAgo", "cpuTemperatureCelsius", "platform", "version"],
             piStatus.EnumerateObject().Select(p => p.Name).Order(StringComparer.Ordinal).ToArray());
         Assert.Equal(47.3, piStatus.GetProperty("cpuTemperatureCelsius").GetDouble());
     }

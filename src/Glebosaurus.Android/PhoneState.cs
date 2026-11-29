@@ -9,15 +9,23 @@ namespace Glebosaurus.Android;
 
 /// <summary>
 /// Sygnał życia telefonu (ARCHITEKTURA.md, zasady 3 i 12): wersja, stan Bluetooth, bateria, temperatura akumulatora, stan
-/// cieplny systemu, czy jest na ładowarce, rodzaj sieci i siła Wi-Fi. Telefon ma być na Wi-Fi – te pola mówią, czy wszystko
+/// cieplny systemu, czy jest na ładowarce (i od kiedy na baterii albo na ładowarce – <c>PowerSourceTracker</c> w Core), czas
+/// od uruchomienia telefonu i aplikacji, rodzaj sieci i siła Wi-Fi. Telefon ma być na Wi-Fi – te pola mówią, czy wszystko
 /// w porządku (ostrzeżenia – <c>AgentDevice</c> w Core). Jedzie w każdej synchronizacji z chmurą (telefon niczego nie wystawia), a chmura oddaje
 /// go innym agentom – panel WWW na komputerze pokazuje stan telefonu.
 /// </summary>
 internal static class PhoneState
 {
-    public static AgentStatus Read(Context context, string ble)
+    /// <param name="powerSource">Śledzenie zmian zasilania – jedno na proces (<c>AgentHost.Power</c>).</param>
+    public static AgentStatus Read(Context context, string ble, PowerSourceTracker powerSource)
     {
-        var status = new AgentStatus(AppInfo.Version, "android", ble);
+        // Czas od uruchomienia razem z głębokim uśpieniem (Environment.TickCount64 na Androidzie stoi w uśpieniu).
+        var sinceBoot = SystemClock.ElapsedRealtime();
+        var status = new AgentStatus(AppInfo.Version, "android", ble)
+        {
+            BootedSecondsAgo = sinceBoot / 1000,
+            AgentStartedSecondsAgo = Math.Max(0, sinceBoot - global::Android.OS.Process.StartElapsedRealtime) / 1000
+        };
         // Rozgłoszenie „lepkie” – bez odbiornika zwraca ostatni stan baterii.
         using var battery = context.RegisterReceiver(null, new IntentFilter(Intent.ActionBatteryChanged));
         if (battery is not null)
@@ -27,11 +35,13 @@ internal static class PhoneState
             var temperature = battery.GetIntExtra(BatteryManager.ExtraTemperature, int.MinValue);
             // „Na ładowarce” = podłączony; ochrona akumulatora (np. HyperOS) potrafi wstrzymać ładowanie przy 80%, to nie błąd.
             var plugged = battery.GetIntExtra(BatteryManager.ExtraPlugged, 0) != 0;
+            int? percent = level >= 0 && scale > 0 ? (int)Math.Round(100.0 * level / scale) : null;
             status = status with
             {
-                BatteryPercent = level >= 0 && scale > 0 ? (int)Math.Round(100.0 * level / scale) : null,
+                BatteryPercent = percent,
                 BatteryTemperatureCelsius = temperature != int.MinValue ? temperature / 10.0 : null,
-                Charging = plugged
+                Charging = plugged,
+                PowerChangedSecondsAgo = powerSource.Observe(plugged, percent) is { } since ? (long)since.TotalSeconds : null
             };
         }
         // Stan cieplny całego telefonu (Android 10+): od „moderate” system ogranicza wydajność.

@@ -303,7 +303,8 @@ etykieta, gdy coś wymaga uwagi. Niżej każdy czujnik ma kartę z wykresem osta
 najwyższej, różowe tło – poniżej progu podlania; przy wielu czujnikach wykres jest krótszy – 2 doby albo ostatnia doba – lub
 ma szersze kolumny, żeby Gmail nie przyciął maila),
 a wersja tekstowa linijkę `▁…█`. Pod czujnikami raport ma sekcję **„Urządzenia”**: kartę każdego telefonu (bateria,
-ładowarka, temperatura akumulatora) i Raspberry Pi (temperatura procesora) z ich ostatniej synchronizacji, z tymi samymi
+ładowarka albo czas na baterii od odłączenia ładowarki, temperatura akumulatora) i Raspberry Pi (temperatura procesora),
+obie z czasem od włączenia urządzenia i od startu programu, z ich ostatniej synchronizacji, z tymi samymi
 ostrzeżeniami co panel WWW (mróz, upał, słaba bateria bez ładowarki, gorący procesor od 75 °C); urządzenie z ostrzeżeniem
 albo milczące od 30 min liczy się do „Uwag” w tytule. Komputera z Windows tam nie ma – nie zgłasza baterii ani temperatury.
 W stopce każdego maila jest wersja Glebosaurusa. Odbiorcy: `mail.alertRecipients` (alerty
@@ -324,7 +325,8 @@ chmurę wprost – bez komputera z agentem i spoza sieci domowej. Dziś:
 
 - **Pulpit** – otwarte alerty, czujniki (od najsuchszej gleby) z ostatnim odczytem, agentem, który je czyta, i wykresem ostatnich 3 dób,
   odczyt na żądanie (pojedynczo i wszystkie – stan polecenia widać na karcie), raport na żądanie (prawdziwy mail – strona
-  pyta, pokazując odbiorców), agenci z ostatnim sygnałem życia (bateria i temperatura telefonu, procesor Pi), nadawca.
+  pyta, pokazując odbiorców), agenci z ostatnim sygnałem życia (bateria i temperatura telefonu, czas na baterii, procesor
+  Pi, czas od włączenia i od startu programu), nadawca.
   Na telefonie (okno węższe niż 700 px) pulpit startuje w **widoku skróconym**: małe kafelki z trzyznakowym kodem
   czujnika (z nazwy: Laurowiśnia wejście → LWe, Zioła → Zio; pełna nazwa w dymku i na stronie czujnika), wilgotnością,
   baterią, temperaturą i etykietą ostrzeżenia, od najsuchszej gleby (do podlania na początku), agenci po jednym wierszu – bez wykresów, więc ładuje się tylko ostatni

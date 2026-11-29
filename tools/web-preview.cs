@@ -272,9 +272,14 @@ static class Seed
         "telefon" => new()
         {
             ["version"] = "0.2.7", ["platform"] = "android", ["ble"] = "ok", ["batteryPercent"] = 87, ["batteryTemperatureCelsius"] = 31.5,
-            ["charging"] = true, ["network"] = "wifi", ["wifiDbm"] = -58, ["thermalStatus"] = "none"
+            ["charging"] = false, ["network"] = "wifi", ["wifiDbm"] = -58, ["thermalStatus"] = "none",
+            ["bootedSecondsAgo"] = 12 * 86400 + 5 * 3600, ["agentStartedSecondsAgo"] = 3 * 3600 + 600, ["powerChangedSecondsAgo"] = 30 * 3600 + 600
         },
-        "malinka" => new() { ["version"] = "0.2.7", ["platform"] = "linux", ["ble"] = "bez Bluetooth", ["cpuTemperatureCelsius"] = 47.2 },
+        "malinka" => new()
+        {
+            ["version"] = "0.2.7", ["platform"] = "linux", ["ble"] = "bez Bluetooth", ["cpuTemperatureCelsius"] = 47.2,
+            ["bootedSecondsAgo"] = 41 * 86400 + 7200, ["agentStartedSecondsAgo"] = 2 * 86400 + 3 * 3600
+        },
         _ => new() { ["version"] = "0.2.7", ["platform"] = "windows", ["ble"] = "ok" }
     };
 

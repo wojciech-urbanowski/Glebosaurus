@@ -129,7 +129,8 @@ Interfejsy brzegowe, dzięki którym silniki testuje się bez sprzętu: `IGattLi
    `HttpClient` z kluczem publikowalnym projektu (`sb_publishable_…` w nagłówku `apikey`, rola `anon`) i tokenem agenta –
    bez SDK i bez hasła bazy na urządzeniach. Główne wywołanie `agent_sync` co ok. 90 s: sygnał życia (wersja, stan BLE;
    telefon także bateria, ładowarka, temperatura akumulatora, stan cieplny, sieć i siła Wi-Fi; agent na Linuksie –
-   temperatura procesora ze stref cieplnych jądra, `LinuxThermal`), słyszenia, paczka odczytów
+   temperatura procesora ze stref cieplnych jądra, `LinuxThermal`; telefon i agent na Linuksie także czasy pracy: od ilu
+   sekund działa urządzenie i program, telefon – od ilu jest na baterii albo na ładowarce), słyszenia, paczka odczytów
    z lokalnego bufora, odnowienie dzierżaw → w odpowiedzi przydziały z epoką i czasem ważności, wersja konfiguracji,
    polecenia i lista agentów z ich ostatnim sygnałem życia. Odczyty są idempotentne po `(sensor_id, at)` – ten sam klucz
    co lokalnie – a lokalny SQLite jest buforem i pełną kopią odczytów agenta, więc przerwa sieci kończy się dosłaniem bez
@@ -294,8 +295,10 @@ Interfejsy brzegowe, dzięki którym silniki testuje się bez sprzętu: `IGattLi
    paleta to `Tone` w `MailLayout.cs`, a testy pilnują braku `border-radius` i `color:#fff`; wersja tekstowa ma wiersze
    ≤ 40 znaków. Tytuł zaczyna się od tego, co ważne („Monstera – czas podlać”, „Poranny raport – do podlania: Monstera,
    Fikus +1”); pora dnia w tytule raportu wynika z zaplanowanej godziny. **Sekcja „Urządzenia”** pod czujnikami: karta
-   każdego agenta-telefonu (`android`: bateria, temperatura akumulatora, ładowarka) i agenta-Raspberry Pi (`linux`:
-   temperatura procesora) z listy agentów ostatniej synchronizacji (`AgentDevice.ForReport`), w stylu karty czujnika;
+   każdego agenta-telefonu (`android`: bateria, temperatura akumulatora, ładowarka albo – na baterii – czas od odłączenia
+   ładowarki; czas od włączenia i czas programu w szarym wierszu) i agenta-Raspberry Pi (`linux`: temperatura procesora,
+   czas od włączenia; czas programu w szarym wierszu) z listy agentów ostatniej synchronizacji (`AgentDevice.ForReport`;
+   u łączącego się urządzenia czasy powiększone o czas od tej synchronizacji), w stylu karty czujnika;
    ostrzeżenia te same co w panelu (`AgentDevice.Warnings`), a „milczy” – ten sam próg 30 min co mail „agent milczy”
    (wartości z ostatniego kontaktu). Urządzenie z ostrzeżeniem albo milczące liczy się do „Uwag” w pasku i tytule;
    „do podlania” zostaje na pierwszym miejscu. Komputer z Windows nie zgłasza baterii ani temperatury – nie ma karty. Ukryty tekst podglądu pokazuje wilgotność każdej
@@ -412,7 +415,8 @@ Interfejsy brzegowe, dzięki którym silniki testuje się bez sprzętu: `IGattLi
     **Dane:** `CloudPanel` składa status z konfiguracji z chmury, lokalnej bazy (własne odczyty i kopia odczytów innych
     agentów), migawki zbieracza (`CollectorEngine.State`: próby, ponowienia, sygnał, trwający odczyt), obrazu ostatniej
     synchronizacji (kto ma dzierżawę każdego czujnika, kto poza tym agentem słyszy go najlepiej, kto jest nadawcą, agenci z
-    urządzeniem z ich sygnału życia – `AgentDevice`: program, bateria, temperatura, sieć i ostrzeżenia, które pokazuje też
+    urządzeniem z ich sygnału życia – `AgentDevice`: program, bateria (z czasem na baterii albo na ładowarce), temperatura,
+    sieć, czas pracy (urządzenia i programu) i ostrzeżenia, które pokazuje też
     baner strony), stanu poczty nadawcy i alertów ze wspólnego stanu w chmurze (`alert_list`, najwyżej co 30 s). Wspólną część (czujniki
     i ich odczyty) składa `MonitorStatusBuilder` – pole po polu, nigdy przez serializację `AgentConfig`, więc klucze
     czujników i hasło Gmaila nie mają którędy wyjść (test). **Kopia odczytów wszystkich agentów** (`CloudReadingMirror`,
@@ -472,7 +476,14 @@ Interfejsy brzegowe, dzięki którym silniki testuje się bez sprzętu: `IGattLi
       czujniki, alerty, agenci, „Przygotowanie telefonu” i ostatnie wpisy dziennika. **Podgląd zasięgu**: 3 min skanu bez
       filtra z mocą sygnału na żywo – do wyboru miejsca na telefon.
     - **Sygnał życia telefonu** (`PhoneState`): bateria, ładowarka, temperatura akumulatora, stan cieplny systemu
-      (`PowerManager.getCurrentThermalStatus`), rodzaj sieci i siła Wi-Fi, stan Bluetooth. Telefon niczego nie wystawia –
+      (`PowerManager.getCurrentThermalStatus`), rodzaj sieci i siła Wi-Fi, stan Bluetooth, czas od uruchomienia telefonu
+      (`SystemClock.elapsedRealtime` – razem z głębokim uśpieniem; `Environment.TickCount64` w uśpieniu stoi) i procesu
+      aplikacji (`Process.getStartElapsedRealtime`) oraz od kiedy telefon jest na baterii albo na ładowarce. Tego Android
+      nie podaje (statystyki baterii wymagają uprawnień systemowych), więc `PowerSourceTracker` (Core) śledzi zmianę
+      „podłączony / odłączony” przy każdym odczycie stanu (co synchronizację) i zapisuje jej chwilę w `power-source.json`
+      w katalogu aplikacji – przeżywa aktualizację i restart. Zmiana widziana z przerwą w obserwacji (program nie działał,
+      ponad 10 min bez odczytu) albo wzrost poziomu baterii po przerwie (ładowanie wyłączonego telefonu) daje nieznany
+      początek – czas wraca po następnej zmianie widzianej na bieżąco. Telefon niczego nie wystawia –
       dane jadą w każdym `agent_sync`, a chmura oddaje je innym agentom, więc panel WWW komputera pokazuje stan telefonu z
       jego ostatniej synchronizacji. Opis i ostrzeżenia wspólne dla ekranu i panelu (`AgentDevice`; telefon może stać na
       zewnątrz): akumulator od 45 °C albo poniżej 0 °C (w mrozie się nie ładuje, telefon potrafi się wyłączyć), system
