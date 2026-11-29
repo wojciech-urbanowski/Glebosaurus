@@ -522,6 +522,18 @@ Stan z planu prac z tego dnia (przed usunięciem trybu samodzielnego):
   `cloud web-link --qr` sprawdzony. CI zielone na 7324ec2, tag `v0.4.1` – „Wydanie” i „Strona w chmurze” zielone, wydanie
   opublikowane o 19:10 jako najnowsze (paczka Windows, paczka linux-arm64, oba skrypty instalacji, SHA256SUMS; bez APK).
   bestia5 i rasp3 wezmą je same (przy starcie usługi albo o 03:30); prawdziwy projekt bez zmian (bez migracji).
+- **2026-11-29** – **czas pracy agentów i czas telefonu na baterii** (na prośbę użytkownika): w sygnale życia
+  `bootedSecondsAgo` (od uruchomienia urządzenia), `agentStartedSecondsAgo` (od startu programu) i u telefonu
+  `powerChangedSecondsAgo` (od podłączenia albo odłączenia ładowarki – `PowerSourceTracker`, Android tego nie podaje);
+  w raporcie (sekcja „Urządzenia”), na ekranie telefonu, w panelu i na stronie. Sprawdzone bez sprzętu: testy rozwiązania
+  (901 zielonych), testy SQL na próbnym projekcie 147/147, `mail-preview` obejrzany w 375 px, strona w podglądzie
+  (`tools/web-preview.cs`) w obu widokach, APK zbudowane. **Migracja `20261129120000_agent_uptime` na prawdziwym projekcie
+  o 15:30** (plan: jedna do zastosowania; po niej schemat aktualny). **Wydanie 0.4.2**: przed nim pakiety NuGet aktualne
+  poza Shiny – 7.2.1 nadal tylko dla `net11.0`, zostaje 6.6.0; tag `v0.4.2` na 54fe8a4, „Wydanie”, „Strona w chmurze” i
+  CI zielone, wydanie opublikowane o 15:37 jako najnowsze (paczka Windows, linux-arm64, oba skrypty, SHA256SUMS; bez APK).
+  bestia5 i rasp3 wezmą je same; **mi11 zostaje na 0.4.1 przez kilka dni** (decyzja użytkownika) – do tego czasu karta
+  telefonu bez czasów. Do sprawdzenia na żywo: czasy Pi w pierwszym raporcie po aktualizacji; po instalacji APK – czas na
+  baterii po odłączeniu ładowarki i po restarcie telefonu.
 
 ## Tryb samodzielny i przejście na chmurę (0.1.0–0.2.1)
 
