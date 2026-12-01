@@ -547,8 +547,11 @@ Stan z planu prac z tego dnia (przed usunięciem trybu samodzielnego):
   `classes.dex`), padało przy każdym starcie z SIGSEGV w `libmonosgen-2.0.so` (23:24, jeszcze przed kodem agenta; różniło
   się od dobrego tylko bibliotekami `libaot-*.so`). Po usunięciu `bin` i `obj` projektu Android i budowie od zera APK
   zainstalowane o 23:27 – agent wstał sam po `MY_PACKAGE_REPLACED` (0.4.3, konfiguracja wersja 74, 12 czujników), bez
-  awarii i bez nowych odrzuceń. Do sprawdzenia na żywo: na stronie wykres czujnika z nocy 30.11 (dosłane odczyty z
-  ujemną temperaturą) i pierwsza mroźna noc po aktualizacji – log administratora bez `out_of_range`.
+  awarii i bez nowych odrzuceń. **Dosłanie sprawdzone w chmurze** (zapytanie tylko do odczytu na prawdziwym projekcie,
+  23:3x): od 23:27 dotarło od mi11 201 odczytów, 196 z ujemną temperaturą, najstarszy z 29.11 01:05 – mróz był już w
+  nocy 28/29.11 (112 odczytów z 29.11), 81 z 30.11 i 3 z 01.12; na 30.11 każdy z 10 czujników Tuya na zewnątrz ma 7–9
+  odczytów poniżej zera (najniżej −1,5 °C, Wiszący wejście), a np. Cisy mają znów ciągły przebieg co godzinę od 00:29.
+  Do sprawdzenia na żywo: pierwsza mroźna noc po aktualizacji – log administratora bez `out_of_range`.
 
 ## Tryb samodzielny i przejście na chmurę (0.1.0–0.2.1)
 
