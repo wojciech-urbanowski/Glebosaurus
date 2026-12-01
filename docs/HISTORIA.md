@@ -539,8 +539,16 @@ Stan z planu prac z tego dnia (przed usunięciem trybu samodzielnego):
   Czujnik wysyła DP5 jako int16 w 4-bajtowym polu bez rozszerzenia znaku (sekcja o czujniku niżej); poprawka w
   `SoilSensorProfiles.TemperatureCelsius`, a `SqliteMonitorStore` przy starcie poprawia zapisane już odczyty i odsyła te
   odrzucone (zostały w buforze z `sync_state` = 2) – wilgotność z mroźnych godzin trafi do chmury po aktualizacji agenta.
-  Sprawdzone bez sprzętu: testy rozwiązania (768 zielonych), APK zbudowane. Do sprawdzenia na żywo: pierwsza mroźna noc po
-  aktualizacji – ujemne temperatury w odczytach i dosłane zaległe odczyty bez ostrzeżeń.
+  Sprawdzone bez sprzętu: testy rozwiązania (768 zielonych), APK zbudowane. **Wydanie 0.4.3**: Jint 4.18.2 (testy), Shiny
+  7.2.2 nadal tylko dla `net11.0` – zostaje 6.6.0; CI zielone na 7a500f7, tag `v0.4.3`, „Wydanie” i „Strona w chmurze”
+  zielone, wydanie opublikowane o 23:25 jako najnowsze (paczka Windows, linux-arm64, oba skrypty, SHA256SUMS; bez APK).
+  bestia5 i rasp3 wezmą je same. **APK 0.4.3 na mi11** (z 0.4.0) na prośbę użytkownika: pierwsze APK, zbudowane po dwóch
+  przerwanych budowach (`build-android.ps1 | Select-Object -First 2` zatrzymuje skrypt w trakcie; potem zablokowany
+  `classes.dex`), padało przy każdym starcie z SIGSEGV w `libmonosgen-2.0.so` (23:24, jeszcze przed kodem agenta; różniło
+  się od dobrego tylko bibliotekami `libaot-*.so`). Po usunięciu `bin` i `obj` projektu Android i budowie od zera APK
+  zainstalowane o 23:27 – agent wstał sam po `MY_PACKAGE_REPLACED` (0.4.3, konfiguracja wersja 74, 12 czujników), bez
+  awarii i bez nowych odrzuceń. Do sprawdzenia na żywo: na stronie wykres czujnika z nocy 30.11 (dosłane odczyty z
+  ujemną temperaturą) i pierwsza mroźna noc po aktualizacji – log administratora bez `out_of_range`.
 
 ## Tryb samodzielny i przejście na chmurę (0.1.0–0.2.1)
 
