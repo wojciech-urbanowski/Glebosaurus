@@ -691,6 +691,9 @@ Daty, przebieg prób i dane surowe: [HISTORIA.md](HISTORIA.md).
 - Punkty danych: DP3 wilgotność gleby %, DP5 temperatura gleby ×10 °C, DP15 bateria %, DP14 enum **stan baterii: 0 niski,
   1 średni, 2 wysoki** (zgodnie z [roquerodrigo/ha-tuya-ble](https://github.com/roquerodrigo/ha-tuya-ble); „niski” od ok.
   20%), DP9 enum (prawdopodobnie jednostka temperatury), DP6 (nieznane).
+- **DP5 to int16 ze znakiem w 4-bajtowym polu wartości** – czujnik nie rozszerza znaku, więc przy mrozie przychodzi
+  `0000FFFB` (−0,5 °C), a nie `FFFFFFFB`. `SoilSensorProfiles.TemperatureCelsius` czyta 32768–65535 jako liczby ujemne;
+  `SqliteMonitorStore` przy otwarciu bazy poprawia odczyty zapisane wcześniej bez znaku i odsyła te odrzucone przez chmurę.
 - DP15 to szacunek z napięcia, zaniżany pod obciążeniem radia (rośnie po odpoczynku), więc do alertu nadaje się tylko
   trend albo wiele odczytów. Przy DP14 = 0 nie robić ręcznych odczytów z długą historią – po takiej sesji czujnik na
   wyczerpanej baterii przestał się reklamować.

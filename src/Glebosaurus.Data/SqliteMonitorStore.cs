@@ -68,6 +68,12 @@ public sealed class SqliteMonitorStore(string databasePath) : IMonitorStore, IRe
     /// nieużywane (stan alertów i raportów jest w chmurze). Bazy sprzed 0.4.0 dostają kolumny <c>light_lux</c> i
     /// <c>conductivity</c> (czujnik Flower Care) – bez zmiany <c>user_version</c>, bo poprzednia wersja programu (powrót po
     /// nieudanej aktualizacji) czyta i zapisuje wymienione kolumny, więc dodatkowe jej nie przeszkadzają.
+    /// <para>
+    /// Odczyty z ujemną temperaturą zapisane przez wersje do 0.4.2 mają int16 czujnika Tuya odczytany bez znaku
+    /// (<c>temp_tenths</c> 32768–65535, np. 65531 zamiast −5 – <c>SoilSensorProfiles.TemperatureCelsius</c>). Każde otwarcie
+    /// bazy je poprawia, a odrzucone przez chmurę (<c>out_of_range</c>) wracają do wysłania – inaczej przepadłyby z nimi
+    /// wilgotność i bateria z mroźnych godzin. Prawdziwa temperatura nie przekracza 3276,7 °C, więc nic innego się nie zmienia.
+    /// </para>
     /// </summary>
     private static async Task UpgradeAsync(SqliteConnection connection, CancellationToken cancellationToken)
     {
@@ -84,6 +90,11 @@ public sealed class SqliteMonitorStore(string databasePath) : IMonitorStore, IRe
             if (Convert.ToInt64(await ScalarAsync(connection, $"SELECT COUNT(*) FROM pragma_table_info('readings') WHERE name = '{column}';", cancellationToken),
                     CultureInfo.InvariantCulture) == 0)
                 await ExecuteAsync(connection, $"ALTER TABLE readings ADD COLUMN {column} INTEGER NULL;", cancellationToken);
+        await ExecuteAsync(connection, $"""
+            UPDATE readings SET temp_tenths = temp_tenths - 65536,
+                                sync_state = CASE sync_state WHEN {Rejected} THEN 0 ELSE sync_state END
+             WHERE temp_tenths BETWEEN 32768 AND 65535;
+            """, cancellationToken);
     }
 
     public async Task AddReadingAsync(StoredReading reading, CancellationToken cancellationToken)

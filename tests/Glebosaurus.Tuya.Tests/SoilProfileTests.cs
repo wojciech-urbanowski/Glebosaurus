@@ -25,6 +25,34 @@ public class SoilProfileTests
         Assert.Equal("0", reading.RawDataPoints[9]);
     }
 
+    [Theory]
+    [InlineData("0000FFFB", -5)]     // mi11 2026-11-30: czujnik przy mrozie, dotąd 6553,1 °C
+    [InlineData("0000FFFF", -1)]     // dotąd 6553,5 °C
+    [InlineData("0000FF97", -105)]
+    [InlineData("FFFFFFFB", -5)]     // gdyby firmware rozszerzał znak jak należy
+    [InlineData("000000ED", 237)]
+    [InlineData("00000000", 0)]
+    public void Sgs01TemperatureIsSignedSixteenBitValueInFourByteField(string hex, int tenths)
+    {
+        var points = TuyaProtocol.ParseDataPoints(Convert.FromHexString("050204" + hex));
+
+        var reading = SoilSensorProfiles.Map(SoilSensorProfiles.Sgs01, points, DateTimeOffset.UnixEpoch);
+
+        Assert.Equal(tenths / 10m, reading.SoilTemperatureCelsius);
+    }
+
+    [Fact]
+    public void FrostReachesHistoryRecordsToo()
+    {
+        var at = DateTimeOffset.Parse("2026-11-30T03:00:00+01:00");
+        var points = new[] { Timed(3, 56, at), Timed(5, 65521, at), Timed(15, 56, at), Value(3, 55), Value(5, 65531), Value(15, 56) };
+
+        var session = SoilSensorProfiles.MapSession(SoilSensorProfiles.Sgs01, points, at.AddHours(1), truncated: false);
+
+        Assert.Equal(-1.5m, Assert.Single(session.Earlier).SoilTemperatureCelsius);
+        Assert.Equal(-0.5m, session.Current!.SoilTemperatureCelsius);
+    }
+
     [Fact]
     public void LaterReportOfTheSameDatapointWins()
     {

@@ -534,6 +534,13 @@ Stan z planu prac z tego dnia (przed usunięciem trybu samodzielnego):
   bestia5 i rasp3 wezmą je same; **mi11 zostaje na 0.4.1 przez kilka dni** (decyzja użytkownika) – do tego czasu karta
   telefonu bez czasów. Do sprawdzenia na żywo: czasy Pi w pierwszym raporcie po aktualizacji; po instalacji APK – czas na
   baterii po odłączeniu ładowarki i po restarcie telefonu.
+- **2026-12-01** – **odczyty przy mrozie**: log administratora mi11 za 30.11 miał 44 ostrzeżenia „Chmura odrzuciła …
+  (`out_of_range`)” – 84 odczyty 10 czujników Tuya od 00:09 do ok. 10:00, w dzienniku temperatury 6552,1–6553,5 °C.
+  Czujnik wysyła DP5 jako int16 w 4-bajtowym polu bez rozszerzenia znaku (sekcja o czujniku niżej); poprawka w
+  `SoilSensorProfiles.TemperatureCelsius`, a `SqliteMonitorStore` przy starcie poprawia zapisane już odczyty i odsyła te
+  odrzucone (zostały w buforze z `sync_state` = 2) – wilgotność z mroźnych godzin trafi do chmury po aktualizacji agenta.
+  Sprawdzone bez sprzętu: testy rozwiązania (768 zielonych), APK zbudowane. Do sprawdzenia na żywo: pierwsza mroźna noc po
+  aktualizacji – ujemne temperatury w odczytach i dosłane zaległe odczyty bez ostrzeżeń.
 
 ## Tryb samodzielny i przejście na chmurę (0.1.0–0.2.1)
 
@@ -627,6 +634,9 @@ Wpisy przeniesione z ARCHITEKTURY (stan na 2026-11-19). W starszych wpisach „m
 - Punkty danych profilu `sgs01`: DP3 wilgotność gleby %, DP5 temperatura gleby ×10 °C, DP15 bateria %, DP14 enum
   **stan baterii: 0 niski, 1 średni, 2 wysoki**, DP9 enum (prawdopodobnie jednostka temperatury), DP6 wartość 0 (nieznane; widać je w części
   rekordów – godzinowych i pierwszym po starcie – a nie w rekordach z chwili połączenia).
+- **Temperatura poniżej zera** (2026-11-30, pierwsze mrozy): DP5 przychodzi jako int16 ze znakiem w 4-bajtowym polu bez
+  rozszerzenia znaku – w dzienniku mi11 temperatury 6552,1–6553,5 °C, czyli 65521–65535 = −1,5…−0,1 °C. Do wersji 0.4.2
+  czytaliśmy pole jako int32, więc chmura odrzucała całe odczyty (`out_of_range`) razem z wilgotnością.
 - DP14 (2026-11-15): znaczenie wg [roquerodrigo/ha-tuya-ble](https://github.com/roquerodrigo/ha-tuya-ble) (ten sam produkt
   `gvygg3m8`, „SGS01”); nasza baza się z nim zgadza – 0 tylko przy DP15 16–19% (Cyprysek, 16 rekordów), 1 przy 21–56% (120
   rekordów, wszystkie czujniki), 2 jeszcze nie wystąpiło. Próg „niski” wypada więc ok. 20%. `SoilSensorProfiles.BatteryStateName`

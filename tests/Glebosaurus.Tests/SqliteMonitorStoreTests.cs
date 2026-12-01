@@ -172,6 +172,29 @@ public class SqliteMonitorStoreTests
         finally { Fixtures.DeleteDatabase(path); }
     }
 
+    [Fact]
+    public async Task FrostReadingsStoredWithUnsignedTemperature_AreFixedAndRejectedOnesGoBackToTheOutbox()
+    {
+        using var db = new TempStore();
+        // Stan bazy telefonu po nocy 2026-11-30 (wersja 0.4.2): int16 czujnika zapisany bez znaku, chmura odrzuciła odczyty
+        // (sync_state 2); jeden jeszcze czeka (0); odczyt odrzucony z innego powodu i zwykły przyjęty zostają, jak były.
+        await ExecuteAsync(db.Path, """
+            INSERT INTO readings (sensor_id, at, moisture, temp_tenths, battery, battery_state, sync_state) VALUES
+                ('cisy', 1000, 56, 65531, 56, 1, 2),
+                ('cisy', 2000, 55, 65535, 56, 1, 0),
+                ('trawa', 1000, 150, 30, 56, 1, 2),
+                ('trawa', 2000, 51, 215, 56, 1, 1);
+            """);
+
+        await new SqliteMonitorStore(db.Path).InitializeAsync(Ct);
+        await new SqliteMonitorStore(db.Path).InitializeAsync(Ct);   // drugie otwarcie nie zmienia już nic
+
+        var unsent = await db.Store.GetUnsentAsync(10, Ct);
+        Assert.Equal([("cisy", -0.5m), ("cisy", -0.1m)], unsent.Select(r => (r.SensorId, r.SoilTemperatureCelsius!.Value)));
+        Assert.Equal([21.5m, 3.0m], (await db.Store.GetRecentAsync("trawa", 10, Ct)).Select(r => r.SoilTemperatureCelsius!.Value));
+        Assert.Equal(2L, await ScalarAsync(db.Path, "SELECT sync_state FROM readings WHERE sensor_id = 'trawa' AND at = 1000;"));
+    }
+
     private static async Task ExecuteAsync(string path, string sql)
     {
         await using var connection = new SqliteConnection($"Data Source={path};Pooling=False");

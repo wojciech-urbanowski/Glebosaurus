@@ -20,7 +20,10 @@ public sealed record SoilSession(SoilReading? Current, IReadOnlyList<SoilReading
 /// <summary>Mapowanie punktów danych Tuya na pomiary gleby, per profil produktu.</summary>
 public static class SoilSensorProfiles
 {
-    /// <summary>ATLO SMS1 / SGS01: DP3 wilgotność %, DP5 temperatura ×10 °C, DP15 bateria %, DP14 stan baterii (enum 0–2).</summary>
+    /// <summary>
+    /// ATLO SMS1 / SGS01: DP3 wilgotność %, DP5 temperatura ×10 °C (int16 ze znakiem – <see cref="TemperatureCelsius"/>),
+    /// DP15 bateria %, DP14 stan baterii (enum 0–2).
+    /// </summary>
     public const string Sgs01 = "sgs01";
 
     /// <summary>
@@ -122,18 +125,26 @@ public static class SoilSensorProfiles
         return records.Where(reading => reading.MoisturePercent is not null || reading.SoilTemperatureCelsius is not null).ToArray();
     }
 
+    /// <summary>
+    /// Temperatura ×10 °C z punktu danych typu „value”. Czujnik wpisuje int16 ze znakiem w 4-bajtowe pole wartości bez
+    /// rozszerzenia znaku: przy mrozie przychodzi <c>0000FFFB</c> (−0,5 °C), czyli 65531 jako int32 – 6553,1 °C
+    /// (ATLO SMS1, mi11 2026-11-30: 6552,1–6553,5 °C w nocy, chmura odrzucała całe odczyty jako <c>out_of_range</c>).
+    /// Wartości 32768–65535 to więc ujemne int16; prawdziwy ujemny int32 (<c>FFFFFFFB</c>) też daje −0,5 °C.
+    /// </summary>
+    public static decimal TemperatureCelsius(int tenths) => (tenths is >= 0x8000 and <= 0xFFFF ? tenths - 0x10000 : tenths) / 10m;
+
     public static SoilReading Map(string profile, IEnumerable<TuyaDataPoint> points, DateTimeOffset at)
     {
         var byId = points.GroupBy(p => p.Id).ToDictionary(g => g.Key, g => g.Last());
         int? Value(int id, int type) =>
             byId.TryGetValue(id, out var p) && p.Type == type && int.TryParse(p.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var v) ? v : null;
-        static decimal? Tenths(int? value) => value is { } v ? v / 10m : null;
+        static decimal? Temperature(int? value) => value is { } v ? TemperatureCelsius(v) : null;
 
         var raw = byId.ToDictionary(p => p.Key, p => p.Value.Value);
         return profile switch
         {
-            Sgs01 => new(at, profile, Value(3, 2), Tenths(Value(5, 2)), Value(15, 2), Value(14, 4), raw),
-            Ojzlzzsw => new(at, profile, Value(2, 2), Tenths(Value(1, 2)), null, null, raw),
+            Sgs01 => new(at, profile, Value(3, 2), Temperature(Value(5, 2)), Value(15, 2), Value(14, 4), raw),
+            Ojzlzzsw => new(at, profile, Value(2, 2), Temperature(Value(1, 2)), null, null, raw),
             _ => throw new ArgumentException($"Nieznany profil czujnika: {profile}.", nameof(profile))
         };
     }
