@@ -6,13 +6,14 @@ użycie – [README](../README.md); kiedy co zrobiono i sprawdzono na sprzęcie 
 Wielkości: **S** – dzień lub mniej, **M** – kilka dni, **L** – tydzień lub więcej (przy pracy w wolnych chwilach).
 Stan: ✔ zrobione · ◐ w toku albo częściowo · ○ do zrobienia.
 
-## Stan w skrócie (wersja 0.4.2)
+## Stan w skrócie (wersja 0.4.3)
 
 **Działa i pracuje na co dzień** (u autora: komputer z Windows 11 jako nadawca i telefon z Androidem jako drugi
 zbieracz, 9 czujników):
 
 - protokół Tuya BLE, lokalne parowanie bez konta Tuya (`pair`), czujniki zostawione w Smart Life (klucze z chmury Tuya),
-  zaległe pomiary z pamięci czujnika, nasłuch na przemian z odczytem;
+  zaległe pomiary z pamięci czujnika, nasłuch na przemian z odczytem; temperatura poniżej zera (od wydania 0.4.3 z
+  2026-12-01 – wcześniej chmura odrzucała odczyty z mrozu);
 - chmura Supabase na darmowym planie: konfiguracja i sekrety w chmurze, wielu agentów z dzierżawami czujników, blokada
   nadawcy i kolejka maili bez duplikatów, strażnik healthchecks.io, codzienna kopia zapasowa;
 - maile pod telefon: alerty, raporty z wykresem 3 dób i stanem telefonów i Raspberry Pi (bateria, temperatura; od wydania
