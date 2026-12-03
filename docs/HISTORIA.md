@@ -609,8 +609,9 @@ Stan z planu prac z tego dnia (przed usunięciem trybu samodzielnego):
   (6,1–7,0 czujnika, 6,7–7,8 pakietu). Odczyty doszły do chmury: usługa po powrocie dopisała z kopii odczytów 20 odczytów
   z próby. Zatrzymanie po 130 min czyste (kod 0). Przy okazji: strażnik zadania Harmonogramu (powtórka co godzinę od
   zalogowania) podniósł usługę już o 13:42 – jej monitor co 5 min trafiał na blokadę jednej instancji („Na tym koncie
-  działa już inny monitor”) i nie ruszył obok agenta próby; po próbie wystartował o 15:42:39. Zostało przed wydaniem:
-  ASP.NET Core Runtime 11 na rasp3; po wydaniu APK na CoreCLR na mi11.
+  działa już inny monitor”) i nie ruszył obok agenta próby; po próbie wystartował o 15:42:39. ASP.NET Core Runtime 11
+  na rasp3 – według użytkownika już zainstalowany (tego samego dnia), więc samoaktualizacja Pi do wydania na .NET 11 nie
+  odmówi. Po wydaniu: APK na CoreCLR na mi11.
 
 ## Tryb samodzielny i przejście na chmurę (0.1.0–0.2.1)
 
