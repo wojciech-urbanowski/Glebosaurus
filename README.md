@@ -50,8 +50,8 @@ zdalne przy czujniku, kalibracja wilgotności – szczegóły w [ROADMAP](docs/R
 ## Pierwsze uruchomienie
 
 Polecenia zakładają program `glebosaurus` (na Windows z instalacji – `%LOCALAPPDATA%\Glebosaurus\app\glebosaurus.exe`;
-z kodu źródłowego: `dotnet run --project src/Glebosaurus.Agent -f net10.0-windows10.0.19041.0 -- <polecenie> …`, na
-Linuksie `-f net10.0`). Pliki właściciela – plik administratora i klucze czujników z `pair` – trzymaj w jednym prywatnym
+z kodu źródłowego: `dotnet run --project src/Glebosaurus.Agent -f net11.0-windows10.0.19041.0 -- <polecenie> …`, na
+Linuksie `-f net11.0`). Pliki właściciela – plik administratora i klucze czujników z `pair` – trzymaj w jednym prywatnym
 katalogu (w repozytorium: `local/`, wykluczony z gita).
 
 ### 1. Projekt Supabase i plik administratora
@@ -480,12 +480,12 @@ sygnał healthchecks.io i swój dziennik; czytanie czujników na Pi to kolejny e
 Raspberry Pi OS (albo inny Debian/Ubuntu arm64 z systemd – `uname -m` pokazuje `aarch64`), dostęp do internetu.
 **Na prawdziwym Pi jeszcze niesprawdzone** – skrypt instalacji sprawdza CI (Ubuntu arm64 z systemd).
 
-1. **.NET** – paczka jest zależna od frameworka, więc najpierw ASP.NET Core Runtime 10 (sam .NET Runtime nie wystarczy).
+1. **.NET** – paczka jest zależna od frameworka, więc najpierw ASP.NET Core Runtime 11 (sam .NET Runtime nie wystarczy).
    Do `/opt/dotnet`, nie do katalogu domowego (usługa go nie widzi):
 
    ```bash
    curl -fsSLO https://dot.net/v1/dotnet-install.sh
-   sudo bash dotnet-install.sh --channel 10.0 --runtime aspnetcore --install-dir /opt/dotnet
+   sudo bash dotnet-install.sh --channel 11.0 --runtime aspnetcore --install-dir /opt/dotnet
    sudo ln -sf /opt/dotnet/dotnet /usr/local/bin/dotnet
    ```
 

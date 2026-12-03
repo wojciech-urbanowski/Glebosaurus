@@ -552,6 +552,20 @@ Stan z planu prac z tego dnia (przed usunięciem trybu samodzielnego):
   nocy 28/29.11 (112 odczytów z 29.11), 81 z 30.11 i 3 z 01.12; na 30.11 każdy z 10 czujników Tuya na zewnątrz ma 7–9
   odczytów poniżej zera (najniżej −1,5 °C, Wiszący wejście), a np. Cisy mają znów ciągły przebieg co godzinę od 00:29.
   Do sprawdzenia na żywo: pierwsza mroźna noc po aktualizacji – log administratora bez `out_of_range`.
+- **2026-12-03** – **przejście na .NET 11** (na prośbę użytkownika, po omówieniu plusów i minusów): wszystkie projekty na
+  `net11.0` (agent `net11.0` + `net11.0-windows10.0.19041.0`, usługa `net11.0-windows`, telefon `net11.0-android` – już
+  na CoreCLR, bo .NET 11 nie ma Mono na Androidzie), Shiny.BluetoothLE i .Linux 6.6.0 → 7.2.2 (bez zmian w kodzie);
+  pozostałe pakiety były już najnowsze. Wsparcie .NET 11 (STS, 24 miesiące) kończy się 2028-11-14, tak jak .NET 10.
+  `Microsoft.Extensions.Logging.Abstractions` jest od .NET 11 we wspólnym frameworku – odwołanie usunięte z Core (NU1510).
+  Jedyna zmiana zachowania wykryta testami: `TimeOnly.TryParseExact("24:00", "HH:mm")` w .NET 11 się udaje (00:00 –
+  koniec doby wg ISO 8601), więc `ReportSchedule.TryParseTime` sprawdza, że pora wraca w tej samej postaci. CI i wydanie –
+  jedno SDK 11, runtime 11 w próbach na arm64; README i `install-linux.sh` – ASP.NET Core Runtime 11. Sprawdzone bez
+  sprzętu: testy rozwiązania (768 zielonych, 141 pominiętych), testy SQL na próbnym projekcie 147/147, `web-preview.cs`
+  się buduje, `test-install-linux.sh` w Git Bash (paczki linux-x64), paczka Windows zbudowana (`--version` z niej
+  działa, Shiny 7.2.2 w środku). APK: zestaw narzędzi ma platformę Android 36, a
+  `net11.0-android` wymaga API 37 (XA5207) – brakująca platforma do pobrania za zgodą użytkownika. Przed wydaniem: próba BLE
+  z Shiny 7 na bestia5 i runtime 11 na rasp3 (bez niego samoaktualizacja odmawia, agent zostaje na 0.4.3); potem APK na
+  mi11 (ROADMAP, „Niesprawdzone na żywo”).
 
 ## Tryb samodzielny i przejście na chmurę (0.1.0–0.2.1)
 

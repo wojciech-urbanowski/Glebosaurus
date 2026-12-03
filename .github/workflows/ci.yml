@@ -1,4 +1,4 @@
-# Budowanie i testy przy każdym pushu do main i każdym PR. Windows, bo agent ma też TFM z WinRT (net10.0-windows…).
+# Budowanie i testy przy każdym pushu do main i każdym PR. Windows, bo agent ma też TFM z WinRT (net11.0-windows…).
 name: CI
 
 on:
@@ -17,10 +17,7 @@ jobs:
 
       - uses: actions/setup-dotnet@v6
         with:
-          # SDK 11 buduje projekty net10.0; testy (net10.0) potrzebują środowiska .NET 10.
-          dotnet-version: |
-            10.0.x
-            11.0.x
+          dotnet-version: 11.0.x
 
       - name: Budowanie
         run: dotnet build Glebosaurus.slnx -c Release
@@ -74,10 +71,10 @@ jobs:
           command -v shellcheck >/dev/null || { sudo apt-get update -q && sudo apt-get install -y -q shellcheck; }
           shellcheck -S warning deploy/install-linux.sh deploy/test-install-linux.sh
 
-      - name: ASP.NET Core Runtime 10 w /opt/dotnet (jak w README)
+      - name: ASP.NET Core Runtime 11 w /opt/dotnet (jak w README)
         run: |
           curl -fsSLO https://dot.net/v1/dotnet-install.sh
-          sudo bash dotnet-install.sh --channel 10.0 --runtime aspnetcore --install-dir /opt/dotnet
+          sudo bash dotnet-install.sh --channel 11.0 --runtime aspnetcore --install-dir /opt/dotnet
           sudo ln -sf /opt/dotnet/dotnet /usr/local/bin/dotnet
           dotnet --list-runtimes
 

@@ -7,7 +7,7 @@
     Budowanie: deploy/build-android.ps1 (APK podpisany kluczem wydań, jeśli jest), w CI – .github/workflows (zadanie android).
   -->
   <PropertyGroup>
-    <TargetFramework>net10.0-android</TargetFramework>
+    <TargetFramework>net11.0-android</TargetFramework>
     <!-- Android 10+: typ usługi pierwszoplanowej i siła sygnału Wi-Fi z NetworkCapabilities. Mi 11 Lite 5G: Android 11–14. -->
     <SupportedOSPlatformVersion>29</SupportedOSPlatformVersion>
     <OutputType>Exe</OutputType>

@@ -3,7 +3,7 @@
 Jak zbudowany jest Glebosaurus i dlaczego tak. Użycie: [README](../README.md); plan dalszych prac: [ROADMAP.md](ROADMAP.md);
 dziennik prób na sprzęcie i decyzji z datami: [HISTORIA.md](HISTORIA.md).
 
-Cel: bezobsługowa aplikacja .NET 10 (Windows 11, Raspberry Pi OS 64-bit, Android), która po cichu zbiera dane z kilkunastu
+Cel: bezobsługowa aplikacja .NET 11 (Windows 11, Raspberry Pi OS 64-bit, Android), która po cichu zbiera dane z kilkunastu
 czujników gleby Tuya BLE (wilgotność, temperatura gleby, bateria) i Xiaomi Flower Care (do tego światło i żyzność),
 zapisuje je w chmurze, wysyła alerty o podlewaniu i
 raporty o stałych porach mailem (Gmail), a stan pokazuje w przeglądarce – za darmo (darmowy plan Supabase, bez własnego
@@ -16,7 +16,7 @@ serwera).
         │ BLE: GATT 0x1910 (notify 0x2B10, write 0x2B11), AES, klucz lokalny · Flower Care: odczyt 0x1204/0x1206, bez klucza
         │ łączy się tylko agent z dzierżawą czujnika; słuchać mogą wszyscy
  ┌──────┴────────────┐ ┌───────────────────┐ ┌──────────────────────┐
- │ Windows 11        │ │ Android           │ │ Raspberry Pi 24/7    │  agenci .NET 10, bufor SQLite,
+ │ Windows 11        │ │ Android           │ │ Raspberry Pi 24/7    │  agenci .NET 11, bufor SQLite,
  │ zbieranie         │ │ zbieranie         │ │ nadawca (prior. 1)   │  panel lokalny (Windows/Pi)
  │ nadawca (prior. 2)│ │ bez maili         │ │ czujniki – faza 2.3b │
  └──────┬────────────┘ └─────────┬─────────┘ └──────────┬───────────┘
@@ -49,7 +49,7 @@ src/Glebosaurus.Mail        GmailSender (MailKit)
 src/Glebosaurus.Web         lokalny panel diagnostyczny (Kestrel, HTTPS, hasło; strony w wwwroot/ wbudowane w bibliotekę)
 src/Glebosaurus.Cloud       klient chmury dla agentów: funkcje SQL przez Data API (sam HttpClient) – ICloudApi z Core
 src/Glebosaurus.Cloud.Admin narzędzia właściciela: połączenie z bazą (Npgsql, VerifyFull), migracje, zapis konfiguracji, agenci, kopia
-src/Glebosaurus.Agent       CLI i agent na Windows/Linux (Shiny.BluetoothLE; net10.0 + net10.0-windows10.0.19041.0)
+src/Glebosaurus.Agent       CLI i agent na Windows/Linux (Shiny.BluetoothLE; net11.0 + net11.0-windows10.0.19041.0)
 src/Glebosaurus.Service     usługa Windows bez okna (glebosaurus-service.exe): nadzór agenta, sprawdzanie wydań, aktualizacja
 src/Glebosaurus.Android     agent na Androida (zasada 12) – poza Glebosaurus.slnx (obciążenie android)
 web/                        strona właściciela w chmurze (zasada 10): moduły ES bez budowania, GitHub Pages
@@ -221,7 +221,7 @@ Interfejsy brzegowe, dzięki którym silniki testuje się bez sprzętu: `IGattLi
    - **Linux (Raspberry Pi OS 64-bit, inny Debian/Ubuntu arm64)** – `deploy/install-linux.sh` (bash, uruchamiany przez
      sudo), ten sam podział ról co na Windows: skrypt instaluje i aktualizuje, a samoaktualizację uruchamia timer.
      Paczka `Glebosaurus-<wersja>-linux-arm64.tar.gz` jest **zależna od frameworka** (decyzja użytkownika 2026-11-19:
-     mała paczka, ASP.NET Core Runtime 10 instaluje i aktualizuje właściciel – `dotnet-install.sh` do `/opt/dotnet`,
+     mała paczka, ASP.NET Core Runtime 11 instaluje i aktualizuje właściciel – `dotnet-install.sh` do `/opt/dotnet`,
      poza `/home`, bo usługa go nie widzi). Paczkę buduje `package-linux.ps1` (PowerShell 7, `System.Formats.Tar`), także
      na Windows; uprawnienia plików ustawia skrypt instalacji.
      - **Układ** `/opt/glebosaurus`: `app/` (program, właściciel root – usługa nie może go zmienić), `app.old/`, `data/`
@@ -440,7 +440,7 @@ Interfejsy brzegowe, dzięki którym silniki testuje się bez sprzętu: `IGattLi
     półprzezroczysta jak blady pasek w raporcie (pasek min–max krycie 35%, linia i kropki 50%; od 2026-11-22), żeby
     wilgotność była na wierzchu; to samo na stronie w chmurze (wspólny `charts.js`, reguły w obu `app.css`).
 12. **Agent na Androida** – tylko zbieranie, bez roli nadawcy; telefon na Wi-Fi. .NET for Android
-    (`src/Glebosaurus.Android`, `net10.0-android`, Android 10+, bez MAUI – jedna aktywność i usługa) z `Glebosaurus.Tuya`,
+    (`src/Glebosaurus.Android`, `net11.0-android` na CoreCLR, Android 10+, bez MAUI – jedna aktywność i usługa) z `Glebosaurus.Tuya`,
     częściami agenta z Core i buforem SQLite (`Glebosaurus.Data`) – protokół nie powstaje drugi raz. Projekt jest poza
     `Glebosaurus.slnx` (wymaga obciążenia `android`, JDK i Android SDK); buduje go `deploy/build-android.ps1`, w CI osobne
     zadanie `android`.

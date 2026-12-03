@@ -1,5 +1,5 @@
 #:sdk Microsoft.NET.Sdk.Web
-#:property TargetFramework=net10.0
+#:property TargetFramework=net11.0
 #:property PublishAot=false
 #:project ../src/Glebosaurus.Cloud.Admin/Glebosaurus.Cloud.Admin.csproj
 

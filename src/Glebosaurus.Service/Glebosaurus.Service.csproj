@@ -6,7 +6,7 @@
        katalogu razem z agentem (deploy/package-windows.ps1). -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0-windows</TargetFramework>
+    <TargetFramework>net11.0-windows</TargetFramework>
     <AssemblyName>glebosaurus-service</AssemblyName>
     <RootNamespace>Glebosaurus.Service</RootNamespace>
     <InvariantGlobalization>true</InvariantGlobalization>

@@ -7,8 +7,10 @@ public sealed record DueReport(string Key, DateTimeOffset ScheduledAt);
 
 public static class ReportSchedule
 {
+    // Od .NET 11 „24:00” przechodzi jako 00:00 (koniec doby wg ISO 8601) – pora musi wrócić w tej samej postaci, jak w bazie.
     public static bool TryParseTime(string text, out TimeOnly time) =>
-        TimeOnly.TryParseExact(text, "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out time);
+        TimeOnly.TryParseExact(text, "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out time)
+        && time.ToString("HH:mm", CultureInfo.InvariantCulture) == text;
 
     /// <summary>
     /// Wystąpienia raportów, których pora już minęła, ale nie minęło jeszcze <paramref name="catchUp"/>.

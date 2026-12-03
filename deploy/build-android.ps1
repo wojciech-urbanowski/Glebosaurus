@@ -82,7 +82,7 @@ else {
 }
 
 if ($InstallDependencies) {
-    & $dotnet build $project -t:InstallAndroidDependencies -f net10.0-android -p:AcceptAndroidSDKLicenses=True @properties
+    & $dotnet build $project -t:InstallAndroidDependencies -f net11.0-android -p:AcceptAndroidSDKLicenses=True @properties
     if ($LASTEXITCODE -ne 0) { throw "InstallAndroidDependencies: kod $LASTEXITCODE" }
 }
 
@@ -90,14 +90,14 @@ try {
     # Budowa przyrostowa nie podpisuje ponownie APK po zmianie klucza – stare pliki APK precz, pakowanie zawsze od nowa.
     $bin = Join-Path $repo 'src\Glebosaurus.Android\bin\Release'
     if (Test-Path $bin) { Get-ChildItem $bin -Recurse -Filter *.apk | Remove-Item -Force }
-    & $dotnet publish $project -c Release -f net10.0-android @properties
+    & $dotnet publish $project -c Release -f net11.0-android @properties
     if ($LASTEXITCODE -ne 0) { throw "dotnet publish: kod $LASTEXITCODE" }
 }
 finally {
     Remove-Item Env:GLEBOSAURUS_KEYSTORE_PASSWORD -ErrorAction SilentlyContinue
 }
 
-$signed = Get-ChildItem (Join-Path $repo 'src\Glebosaurus.Android\bin\Release\net10.0-android\publish') -Filter '*-Signed.apk' | Select-Object -First 1
+$signed = Get-ChildItem (Join-Path $repo 'src\Glebosaurus.Android\bin\Release\net11.0-android\publish') -Filter '*-Signed.apk' | Select-Object -First 1
 if (-not $signed) { throw 'Nie znaleziono podpisanego APK po publikacji.' }
 New-Item -ItemType Directory -Force $OutputDir | Out-Null
 $apk = Join-Path $OutputDir "Glebosaurus-$version-android.apk"

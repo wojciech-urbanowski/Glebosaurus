@@ -4,7 +4,7 @@
        Wszystko z frameworka ASP.NET Core – bez dodatkowych pakietów. Na Raspberry Pi potrzebny jest runtime ASP.NET Core
        (nie sam .NET Runtime), chyba że paczka jest publikowana jako samodzielna (self-contained). -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <RootNamespace>Glebosaurus.Web</RootNamespace>
   </PropertyGroup>
 

@@ -2,7 +2,7 @@
 # Glebosaurus – instalacja, aktualizacja i odinstalowanie agenta na Linuksie (Raspberry Pi OS 64-bit albo inny Debian/Ubuntu
 # arm64) jako usługi systemd. Ten sam skrypt instaluje od zera i aktualizuje – także sam, z timera (ARCHITEKTURA.md, zasada 7).
 #
-# Wymaga: ASP.NET Core Runtime 10 (paczka jest zależna od frameworka – runtime instalujesz i aktualizujesz sam, opis niżej
+# Wymaga: ASP.NET Core Runtime 11 (paczka jest zależna od frameworka – runtime instalujesz i aktualizujesz sam, opis niżej
 # i w README), curl, tar, sha256sum, systemd. Uruchamiać jako root:
 #
 #   curl -fsSLO https://github.com/wojciech-urbanowski/Glebosaurus/releases/latest/download/install-linux.sh
@@ -621,7 +621,7 @@ do_install() {
         fi
     else
         major="$(sed -n 's/.*"tfm"[[:space:]]*:[[:space:]]*"net\([0-9][0-9]*\)\..*/\1/p' "$APP/glebosaurus.runtimeconfig.json" | head -n 1)"
-        require_dotnet "${major:-10}"
+        require_dotnet "${major:-11}"
     fi
 
     # 3. Dane, ustawienia, usługa.

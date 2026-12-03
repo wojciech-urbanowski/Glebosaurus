@@ -1,6 +1,6 @@
 # Glebosaurus – kontekst dla pracy nad projektem
 
-Bezobsługowy monitor czujników gleby Tuya BLE (ATLO SMS1) i Xiaomi Flower Care (od 0.4.0) na .NET 10: agenci na Windows 11, Androidzie i Raspberry Pi OS
+Bezobsługowy monitor czujników gleby Tuya BLE (ATLO SMS1) i Xiaomi Flower Care (od 0.4.0) na .NET 11: agenci na Windows 11, Androidzie i Raspberry Pi OS
 czytają czujniki i wysyłają odczyty do chmury Supabase (darmowy plan); jeden z agentów (nadawca z blokadą) wysyła alerty
 „czas podlać” i raporty mailem przez Gmail. Tryb samodzielny (bez chmury) usunięto 2026-11-19 – nie przywracaj go.
 
@@ -14,7 +14,7 @@ kod odwołuje się do ich numerów, i fakty o czujniku), [docs/ROADMAP.md](docs/
 dotnet build Glebosaurus.slnx -c Release
 dotnet test --solution Glebosaurus.slnx -c Release        # xunit.v3 na Microsoft Testing Platform (global.json)
 $env:GLEBOSAURUS_CLOUD_TESTS='1'; dotnet test --project tests/Glebosaurus.Cloud.Tests -c Release   # SQL na PRÓBNYM Supabase (czyści go)
-dotnet run --project src/Glebosaurus.Agent -f net10.0-windows10.0.19041.0 -- --help   # Windows; Linux: -f net10.0
+dotnet run --project src/Glebosaurus.Agent -f net11.0-windows10.0.19041.0 -- --help   # Windows; Linux: -f net11.0
 # Agent: plik z sekcją "cloud" (wzór examples/glebosaurus.config.json), potem enroll --code KOD i run
 # Właściciel: cloud migrate|config|settings|agent|owner|backup --admin local/cloud-admin.test.json (bez --confirm tylko plan; prawdziwy projekt – tylko na prośbę)
 # Strona w chmurze: cloud owner --email ADRES --confirm (konto musi być w Supabase Auth), cloud web-link [--qr PLIK] (odnośnik z adresem projektu)

@@ -2,7 +2,7 @@
 
   <!-- Lokalny magazyn monitora w SQLite (bufor offline). Bez EF Core: kilka tabel, proste zapytania, mały ślad na Raspberry Pi. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <RootNamespace>Glebosaurus.Data</RootNamespace>
   </PropertyGroup>
 

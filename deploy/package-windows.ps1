@@ -32,8 +32,8 @@ New-Item -ItemType Directory -Force -Path $stage | Out-Null
 
 # Agent (CLI + monitor, WinRT BLE) i usługa (bez okna) do jednego katalogu – ten sam .NET, wspólne biblioteki.
 $projects = @(
-    @{ Path = 'src/Glebosaurus.Agent/Glebosaurus.Agent.csproj'; Framework = 'net10.0-windows10.0.19041.0' },
-    @{ Path = 'src/Glebosaurus.Service/Glebosaurus.Service.csproj'; Framework = 'net10.0-windows' }
+    @{ Path = 'src/Glebosaurus.Agent/Glebosaurus.Agent.csproj'; Framework = 'net11.0-windows10.0.19041.0' },
+    @{ Path = 'src/Glebosaurus.Service/Glebosaurus.Service.csproj'; Framework = 'net11.0-windows' }
 )
 foreach ($project in $projects) {
     dotnet publish (Join-Path $repo $project.Path) -c Release -f $project.Framework -r win-x64 --self-contained true `

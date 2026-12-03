@@ -1,7 +1,7 @@
 ﻿<#
 .SYNOPSIS
     Buduje pliki wydania Glebosaurusa dla Linuksa (Raspberry Pi OS 64-bit): paczkę zależną od frameworka
-    Glebosaurus-<wersja>-linux-arm64.tar.gz (na urządzeniu potrzebny ASP.NET Core Runtime 10), skrypt install-linux.sh i ich
+    Glebosaurus-<wersja>-linux-arm64.tar.gz (na urządzeniu potrzebny ASP.NET Core Runtime 11), skrypt install-linux.sh i ich
     wiersze w SHA256SUMS. Używa go workflow wydania (.github/workflows/release.yml), CI (próba instalacji na arm64) i próby
     lokalne.
 
@@ -45,7 +45,7 @@ if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -F
 New-Item -ItemType Directory -Force -Path $stage | Out-Null
 
 # Agent (CLI + run; BLE przez BlueZ) zależny od frameworka: ASP.NET Core Runtime instaluje i aktualizuje właściciel urządzenia.
-dotnet publish (Join-Path $repo 'src/Glebosaurus.Agent/Glebosaurus.Agent.csproj') -c Release -f net10.0 -r $Runtime --self-contained false `
+dotnet publish (Join-Path $repo 'src/Glebosaurus.Agent/Glebosaurus.Agent.csproj') -c Release -f net11.0 -r $Runtime --self-contained false `
     "-p:Version=$Version" --nologo -v quiet -o $stage
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish zakończył się kodem $LASTEXITCODE." }
 

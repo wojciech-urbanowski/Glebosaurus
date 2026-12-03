@@ -1,11 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Windows: net10.0-windows10.0.19041.0 (WinRT przez Shiny.BluetoothLE). Linux/Raspberry Pi: net10.0 (BlueZ przez Shiny.BluetoothLE.Linux).
-       Publikacja: -f net10.0-windows10.0.19041.0 -r win-x64   albo   -f net10.0 -r linux-arm64 -->
+  <!-- Windows: net11.0-windows10.0.19041.0 (WinRT przez Shiny.BluetoothLE). Linux/Raspberry Pi: net11.0 (BlueZ przez Shiny.BluetoothLE.Linux).
+       Publikacja: -f net11.0-windows10.0.19041.0 -r win-x64   albo   -f net11.0 -r linux-arm64 -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework></TargetFramework>
-    <TargetFrameworks>net10.0;net10.0-windows10.0.19041.0</TargetFrameworks>
+    <TargetFrameworks>net11.0;net11.0-windows10.0.19041.0</TargetFrameworks>
     <AssemblyName>glebosaurus</AssemblyName>
     <RootNamespace>Glebosaurus.Agent</RootNamespace>
     <!-- Bez zależności od ICU (np. na Raspberry Pi OS Lite), jak w LibrusNotifier. Strefa czasowa: tzdata (Linux) lub rejestr (Windows). -->
@@ -13,8 +13,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Shiny.BluetoothLE" Version="6.6.0" />
-    <PackageReference Include="Shiny.BluetoothLE.Linux" Version="6.6.0" Condition="!$(TargetFramework.Contains('windows'))" />
+    <PackageReference Include="Shiny.BluetoothLE" Version="7.2.2" />
+    <PackageReference Include="Shiny.BluetoothLE.Linux" Version="7.2.2" Condition="!$(TargetFramework.Contains('windows'))" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
     <PackageReference Include="Microsoft.Extensions.Logging" Version="11.0.0" />
     <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="11.0.0" />

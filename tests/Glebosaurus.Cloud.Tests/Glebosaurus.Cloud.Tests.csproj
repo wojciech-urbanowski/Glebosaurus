@@ -5,7 +5,7 @@
     Bez tego pliku (np. w CI) są pomijane. Każde uruchomienie czyści próbną bazę i stosuje migracje od zera.
   -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 
