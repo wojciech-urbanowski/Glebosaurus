@@ -62,8 +62,9 @@ internal sealed class ShinySensorRadio(BleHost ble) : ISensorRadio<SeenSensor>, 
         ReadOneAsync(sensor, found, historySince, cancellationToken);
 
     /// <summary>Łączy się z już znalezionym czujnikiem, odczytuje komplet punktów danych i rozłącza.</summary>
+    /// <param name="log">Przebieg sesji Flower Care (diagnostyka <c>read --mac --verbose</c>); agent go nie podaje.</param>
     internal static async Task<SensorReadOutcome> ReadOneAsync(SensorConfig sensor, SeenSensor seen, DateTimeOffset? historySince,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, Action<string>? log = null)
     {
         var peripheral = seen.Peripheral;
         var signal = seen.Signal.Average;
@@ -75,9 +76,9 @@ internal sealed class ShinySensorRadio(BleHost ble) : ISensorRadio<SeenSensor>, 
                 var connected = DateTimeOffset.UtcNow;
                 using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
                 deadline.CancelAfter(SessionDeadline);
-                var flowerCare = await new FlowerCareSession(new ShinyGattClient(peripheral), TimeProvider.System)
+                var flowerCare = await new FlowerCareSession(new ShinyGattClient(peripheral), TimeProvider.System, log)
                     .ReadAsync(historySince, FlowerCareOutcome.HistoryOptions, deadline.Token);
-                return FlowerCareOutcome.From(sensor, flowerCare, connected, signal);
+                return FlowerCareOutcome.From(sensor, flowerCare, historySince, connected, signal);
             }
             var profile = SoilSensorProfiles.ForProduct(sensor.Tuya.ProductId)
                 ?? throw new InvalidOperationException($"Brak profilu odczytu dla produktu „{sensor.Tuya.ProductId ?? "?"}”.");

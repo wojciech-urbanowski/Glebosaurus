@@ -429,10 +429,11 @@ public sealed class CollectorEngine(
             if (outcome.Failure == SensorReadFailure.Incomplete)
             {
                 // Historia zapisana, stanu bieżącego brak: połączenie działało (bez porażki w dzierżawie), szybko po resztę.
+                // Flower Care: ciągły odcinek od ostatniego znanego odczytu – następna sesja zaczyna od jego końca.
                 var saved = await StoreEarlierAsync(sensor, outcome, now, cancellationToken);
                 stored |= saved > 0;
                 attempts[sensor.Id] = new(now + settings.IncompleteRetryDelay, 0);
-                var incomplete = $"sesja urwana w trakcie historii czujnika – zapisano {saved} zaległych pomiarów, reszta i stan bieżący przy następnym połączeniu";
+                var incomplete = $"{outcome.Error ?? "sesja urwana w trakcie historii czujnika"} – zapisano {saved} zaległych pomiarów, reszta i stan bieżący przy następnym połączeniu";
                 lastOutcome[sensor.Id] = (now, SensorReadFailure.Error, incomplete);
                 hearing.RecordAttempt(sensor.Id, success: true);
                 logger.LogInformation("{Sensor}: {Message} (sygnał {Signal}).", sensor.Name, incomplete, SignalStats.Format(outcome.SignalDbm));

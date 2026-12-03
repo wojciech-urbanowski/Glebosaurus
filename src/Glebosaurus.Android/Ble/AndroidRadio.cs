@@ -144,7 +144,7 @@ internal sealed class AndroidRadio(Context context, ILogger logger) : ISensorRad
             using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             deadline.CancelAfter(SessionDeadline);
             var result = await new FlowerCareSession(connection, TimeProvider.System).ReadAsync(historySince, FlowerCareOutcome.HistoryOptions, deadline.Token);
-            return FlowerCareOutcome.From(sensor, result, connectedAt, found.Rssi);
+            return FlowerCareOutcome.From(sensor, result, historySince, connectedAt, found.Rssi);
         }
         catch (System.OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {

@@ -270,14 +270,22 @@ Interfejsy brzegowe, dzięki którym silniki testuje się bez sprzętu: `IGattLi
    zbieracz zapisuje rekordy od razu (czujnik już je skasował), wraca po resztę po 2 min (czujnik odpoczywa po sesji do 3 min) i nie liczy tego jako porażki
    dzierżawy. **Flower Care** (`FlowerCareSession`): bateria i firmware, zapis trybu odczytu `0xA01F` (bez niego czujnik
    zwraca stały wzór), pomiar bieżący, potem historia – czujnik zapisuje rekord co godzinę i go nie kasujemy (zostaje też dla
-   aplikacji Flower Care), więc sesja czyta pamięć od najnowszego rekordu wstecz tylko do ostatniego znanego odczytu.
-   Granicę daje zbieracz: nowszy z odczytów w lokalnej bazie (własne i kopia odczytów innych agentów) i w chmurze z
+   aplikacji Flower Care), więc sesja czyta tylko rekordy nowsze niż ostatni znany odczyt (rekord najwyżej 2 min po nim
+   uznaje za już zapisany – czas liczony w każdej sesji od nowa różni się o sekundy). Granicę daje zbieracz: nowszy z odczytów w lokalnej bazie (własne i kopia odczytów innych agentów) i w chmurze z
    ostatnich 11 dób – chmurę pyta raz na epokę dzierżawy (`HistorySinceAsync`); bez tego te same godziny wracałyby przy
    każdym połączeniu, a czas rekordu liczony w każdej sesji od nowa różni się o ułamki sekundy, więc klucz bazy by ich nie
    odrzucił. Czas rekordu to sekundy od startu czujnika – na zegar rzeczywisty przelicza go zegar czujnika odczytany w tej
-   samej sesji; który koniec pamięci jest najnowszy, rozstrzyga zegar (najnowszy rekord nie jest starszy niż 90 min), a
-   idąc wstecz czas musi maleć – większy oznacza rekord sprzed wymiany baterii i kończy historię. Limit: 240 rekordów (10
-   dób) i 2 min na sesję; starsze rekordy przy dłuższej przerwie nie trafiają do bazy. Parowanie to osobna, interaktywna komenda (okno czujnika ok. 20 s – skan musi już działać, gdy użytkownik
+   samej sesji; który koniec pamięci jest najnowszy, rozstrzyga zegar (najnowszy rekord nie jest starszy niż 90 min).
+   **Czujnik zrywa połączenie ok. 10 s po nawiązaniu** (także bezczynne), a rekord to ok. 0,09 s – więc historia idzie
+   **porcjami od najstarszego brakującego rekordu ku najnowszemu**: sesja wskazuje go z odstępu godzinnego (nie dalej niż
+   240 rekordów – 10 dób – i pierwszy rekord obecnego startu czujnika), sprawdza sąsiadów i czyta, aż minie 6 s od
+   początku sesji (ok. 30 rekordów na Windows; co najmniej jeden zawsze). Idąc ku nowszym, czas musi rosnąć – mniejszy
+   znaczy, że wcześniejsze rekordy były sprzed wymiany baterii. Niepełna historia (koniec porcji albo zerwane połączenie –
+   przeczytane rekordy zostają) to `Incomplete` z ciągłym odcinkiem od granicy i **bez stanu bieżącego**: zapisany „teraz”
+   przesunąłby ostatni znany odczyt ponad resztę luki. Zbieracz zapisuje odcinek i wraca po 2 min, następna sesja czyta
+   od jego końca; stan bieżący przychodzi z ostatnią porcją (`FlowerCareOutcome`). Zerwanie przed pierwszym brakującym
+   rekordem: przy ostatnim odczycie sprzed najwyżej 3 h (zwykła praca – w czujniku zostaje rekord, dwa) stan bieżący jest
+   zapisany, przy dłuższej luce to błąd odczytu z ponowieniem od tej samej granicy. Parowanie to osobna, interaktywna komenda (okno czujnika ok. 20 s – skan musi już działać, gdy użytkownik
    wkłada baterie); przy kilku niesparowanych kandydatach wymaga `--mac`.
 9. **Alerty i raporty.** Liczy je nadawca z odczytów wszystkich agentów (`AlertEvaluator`): progi per czujnik z
    histerezą i kilkoma kolejnymi odczytami („czas podlać”), niska bateria (DP15 – docelowo trend albo DP14), „brak
@@ -748,12 +756,17 @@ dane surowe: HISTORIA.md):
   uint16 LE µS/cm), 0x1A02 bateria % i firmware ASCII („3.3.6”); usługa 0x1206 – 0x1A10 sterowanie historią (`A0 00 00`
   tryb historii, `A1 lo hi` rekord), 0x1A11 liczba rekordów / rekord (czas uint32 LE w sekundach od startu, temperatura,
   światło, wilgotność, przewodność), 0x1A12 zegar czujnika (sekundy od startu). Kasowania historii (`A2 00 00`) nie używamy.
-- **Połączenie** ok. 1,5 s, cały odczyt bez historii ok. 6 s (Windows); bez parowania i bez szyfrowania.
+- **Połączenie** ok. 1–7 s (Windows; pierwsza operacja Shiny czeka jeszcze ok. 1,9 s na odkrycie usług), cały odczyt bez
+  historii ok. 5–6 s; bez parowania i bez szyfrowania. **Czujnik zrywa połączenie ok. 10 s po jego nawiązaniu** – w
+  trakcie odczytów i bezczynnie (2026-12-03); stąd porcje historii (zasada 8).
 - **Temperatura** – czujnik w główce nad ziemią: temperatura powietrza przy roślinie, nie gleby (etykiety „Temp. powietrza”).
-- **Historia:** pierwszy rekord powstaje dokładnie godzinę po włożeniu baterii (czas 3600 s), potem co godzinę; układ
-  rekordu sprawdzony (światło na 4 bajtach, 7–10; bajt 6 = 03 jak bajt 2 pomiaru bieżącego).
-- **Niesprawdzone:** kolejność rekordów w pamięci i jej pojemność (sesja rozstrzyga kierunek po zegarze), zachowanie po
-  zapełnieniu pamięci, odczyt na Androidzie i na Linuksie, trwałość baterii przy odczycie co 2 h.
+- **Historia:** pierwszy rekord powstaje dokładnie godzinę po włożeniu baterii (czas 3600 s), potem co godzinę – czasy są
+  wielokrotnościami 3600 s; układ rekordu sprawdzony (światło na 4 bajtach, 7–10; bajt 6 = 03 jak bajt 2 pomiaru
+  bieżącego). **Najnowszy rekord ma indeks 0.** Pamięć nie zawsze sięga startu: 2026-12-03 przy zegarze 207 h było 198
+  rekordów, najstarszy z 10. godziny (pierwszych 9 nie było, choć 24.11 pierwszy rekord odczytano).
+- **Niesprawdzone:** pojemność pamięci (sesja i tak rozstrzyga kierunek po zegarze), dlaczego zniknęły pierwsze rekordy,
+  zachowanie po zapełnieniu pamięci, odczyt na Androidzie (także porcje: Android zaczyna sesję po odkryciu usług, więc do
+  porcji 6 s dochodzi czas odkrywania) i na Linuksie, trwałość baterii przy odczycie co 2 h.
 
 ## Ryzyka
 

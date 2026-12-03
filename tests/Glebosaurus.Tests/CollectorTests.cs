@@ -4,6 +4,7 @@ using Glebosaurus.Core.Cloud;
 using Glebosaurus.Core.Domain;
 using Glebosaurus.Core.Monitoring;
 using Glebosaurus.Core.Pairing;
+using Glebosaurus.FlowerCare;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -116,6 +117,42 @@ public sealed class CollectorTests : IDisposable
         Assert.Equal(2, reader.HistorySince.Count);
         Assert.Equal(Fixtures.T0, reader.HistorySince[^1]["fc"]);
         Assert.Equal(rangeCalls, api.RangeCalls.Count);
+    }
+
+    [Fact]
+    public async Task FlowerCare_LongGap_IsCaughtUpInPortions_WithoutHolesOrDuplicates_ThenTheCurrentState()
+    {
+        // 2026-12-03: czujnik nieczytany od 8 dób (195 rekordów) – sesja oddaje historię porcjami, zbieracz wraca po 2 min.
+        var fikus = Fixtures.FlowerCare();
+        var config = new CloudAgentConfig(Fixtures.Config(fikus), TimeZoneInfo.Utc, 1, new("bestia5", false, null), null, []);
+        var engine = new CollectorEngine(() => config, db.Store, reader, listener, leases, hearing, api, logs, clock, NullLogger.Instance);
+        const uint deviceTime = 195 * 3600 + 1500;
+        var records = Enumerable.Range(0, 195).Select(i => (3600 + (uint)i * 3600, new FlowerCareValues(200, 100 * i, 30 + i % 50, 500))).ToList();
+        var sensorStart = Fixtures.T0.AddSeconds(-deviceTime);
+        await db.Store.AddReadingAsync(Fixtures.Reading("fc", sensorStart.AddSeconds(records[9].Item1)), Ct);   // ostatni odczyt przed luką
+        var device = new FakeFlowerCare(records, deviceTime, newestFirst: false) { Clock = clock, PerOperation = TimeSpan.FromMilliseconds(45) };
+        reader.Script = sensor =>
+        {
+            DateTimeOffset? since = reader.HistorySince[^1].TryGetValue(sensor.Id, out var known) ? known : null;
+            var connectedAt = clock.GetUtcNow();
+            var result = new FlowerCareSession(device, clock).ReadAsync(since, FlowerCareOutcome.HistoryOptions, Ct).GetAwaiter().GetResult();
+            return FlowerCareOutcome.From(sensor, result, since, connectedAt, -70);
+        };
+
+        for (var cycle = 0; cycle < 10; cycle++)
+        {
+            Grant("fc");
+            await engine.CycleAsync(Ct);
+            if (engine.State.Sensors["fc"].LastResult == SensorReadFailure.None) break;
+            clock.Advance(TimeSpan.FromMinutes(2) + TimeSpan.FromSeconds(1));
+        }
+
+        Assert.InRange(reader.Calls.Count, 3, 6);
+        var stored = await db.Store.GetRangeAsync("fc", sensorStart, clock.GetUtcNow(), Ct);
+        Assert.Equal(80, stored[0].BatteryPercent);                                     // odczyt sprzed luki
+        Assert.Equal(Enumerable.Range(10, 185).Select(i => 100 * i), stored.Skip(1).SkipLast(1).Select(r => r.LightLux!.Value));
+        Assert.Equal((100, 187), (stored[^1].BatteryPercent!.Value, stored.Count));     // stan bieżący – dopiero z ostatnią porcją
+        Assert.Equal(0, hearing.Observations()["fc"].ConsecutiveFailures);
     }
 
     [Fact]

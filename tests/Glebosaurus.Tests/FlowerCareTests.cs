@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using Glebosaurus.Core.Monitoring;
 using Glebosaurus.FlowerCare;
 
 namespace Glebosaurus.Tests;
@@ -107,7 +108,9 @@ public class FlowerCareSessionTests
         Assert.Equal((100, "3.3.6", 50), (result.BatteryPercent, result.Firmware, result.StoredRecords));
         Assert.Equal(records.Skip(47).Select(r => (WallTime(r.Seconds), r.Values)), result.History.Select(h => (h.At, h.Values)));
         Assert.Empty(result.Notes);
-        Assert.Equal(new[] { 0, 49 }.Concat(newestFirst ? [1, 2, 3] : [48, 47, 46]), device.Requested);
+        // Końce pamięci, najstarszy brakujący rekord (szacunek z odstępu godzinnego), jego starszy sąsiad (już znany), dalej ku najnowszemu.
+        Assert.Equal(new[] { 0, 49 }.Concat(newestFirst ? [2, 3, 1] : [47, 46, 48]), device.Requested);
+        Assert.Null(result.HistoryPending);
         Assert.False(device.Cleared);
     }
 
@@ -121,7 +124,19 @@ public class FlowerCareSessionTests
         Assert.Equal(10, result.History.Count);
         Assert.Equal(WallTime(49 * 3600 + 3600), result.History[^1].At);
         Assert.True(result.History.Zip(result.History.Skip(1)).All(p => p.First.At < p.Second.At));
-        Assert.Contains(result.Notes, n => n.Contains("urwana limitem"));
+        Assert.Contains(result.Notes, n => n.Contains("sięga najwyżej 10 rekordów"));
+    }
+
+    [Fact]
+    public async Task MemoryStartingLaterThanTheSensorClock_GivesAllItHas()
+    {
+        // 2026-12-03: zegar czujnika – 207 h od startu, w pamięci 198 rekordów od 10. godziny (pierwszych 9 nie ma).
+        var records = Hourly(40, firstAt: 10 * 3600);
+        var device = new FakeFlowerCare(records, 49 * 3600 + 1500, newestFirst: true);
+        var result = await new FlowerCareSession(device, new ManualTimeProvider(Now)).ReadAsync(null, FlowerCareHistoryOptions.Default, CancellationToken.None);
+
+        Assert.Equal(records.Select(r => r.Values), result.History.Select(h => h.Values));
+        Assert.Contains(result.Notes, n => n.Contains("pamięć czujnika ma tylko 40 rekordów"));
     }
 
     [Fact]
@@ -179,6 +194,165 @@ public class FlowerCareSessionTests
     }
 }
 
+public class FlowerCareHistoryPortionTests
+{
+    private static readonly DateTimeOffset Now = new(2026, 12, 3, 10, 0, 0, TimeSpan.Zero);
+
+    /// <summary>Jak czujnik autora 2026-12-03: 195 rekordów godzinnych od włożenia baterii 8 dni wcześniej.</summary>
+    private const uint DeviceTime = 195 * 3600 + 1500;
+
+    private static List<(uint Seconds, FlowerCareValues Values)> Hourly(int count) =>
+        Enumerable.Range(0, count).Select(i => (3600 + (uint)i * 3600, new FlowerCareValues(200 + i % 100, 1000 * i, 30 + i % 50, 500 + i))).ToList();
+
+    private static DateTimeOffset WallTime(uint seconds) => Now.AddSeconds(-(double)(DeviceTime - seconds));
+
+    /// <summary>Atrapa z czasem jak na sprzęcie: każda operacja GATT ok. 45 ms (rekord – 0,09 s).</summary>
+    private static (FakeFlowerCare Device, ManualTimeProvider Clock) Sensor(List<(uint, FlowerCareValues)> records, bool newestFirst = false)
+    {
+        var clock = new ManualTimeProvider(Now);
+        return (new FakeFlowerCare(records, DeviceTime, newestFirst) { Clock = clock, PerOperation = TimeSpan.FromMilliseconds(45) }, clock);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task LongHistoryComesInContiguousPortions_EachContinuingWhereThePreviousEnded(bool newestFirst)
+    {
+        var records = Hourly(195);
+        var (device, clock) = Sensor(records, newestFirst);
+        var session = new FlowerCareSession(device, clock);
+        var stored = new List<FlowerCareHistoryReading>();
+        DateTimeOffset? since = null;
+        var portions = 0;
+        FlowerCareResult result;
+        do
+        {
+            result = await session.ReadAsync(since, FlowerCareHistoryOptions.Default, CancellationToken.None);
+            portions++;
+            Assert.NotEmpty(result.History);
+            stored.AddRange(result.History);
+            since = result.History[^1].At;                  // jak zbieracz: ostatni znany odczyt to najnowszy zapisany rekord
+            clock.Advance(TimeSpan.FromMinutes(2));         // zbieracz wraca po porcję po 2 min
+        } while (result.HistoryPending is not null);
+
+        Assert.InRange(portions, 3, 6);                     // porcja 6 s to kilkadziesiąt rekordów
+        Assert.Equal(records.Select(r => r.Values), stored.Select(h => h.Values));
+        Assert.All(stored.Zip(records), p => Assert.InRange((p.First.At - WallTime(p.Second.Seconds)).TotalSeconds, -1, 1));
+        Assert.Empty(result.Notes);
+    }
+
+    [Fact]
+    public async Task BrokenConnectionKeepsTheCurrentStateAndTheOldestPartOfTheGap()
+    {
+        // 2026-12-03, bestia5: połączenie urywało się w trakcie historii („A task was canceled.”), a wyjątek zabierał wszystko.
+        var records = Hourly(195);
+        var (device, clock) = Sensor(records);
+        device.FailAfterRecords = 40;
+        var since = WallTime(records[99].Seconds).AddSeconds(1);   // ostatni znany odczyt – rekord 99, policzony sekundę później
+
+        var result = await new FlowerCareSession(device, clock, _ => { }).ReadAsync(since, FlowerCareHistoryOptions.Default, CancellationToken.None);
+
+        Assert.Equal(new FlowerCareValues(294, 174, 0, 0), result.Current);
+        Assert.NotNull(result.HistoryPending);
+        Assert.Contains("A task was canceled", result.HistoryPending);
+        Assert.Equal(records.Skip(100).Take(result.History.Count).Select(r => r.Values), result.History.Select(h => h.Values));
+        Assert.InRange(result.History.Count, 30, 40);
+
+        var outcome = FlowerCareOutcomeTests.Map(result, since);
+        Assert.Equal(SensorReadFailure.Incomplete, outcome.Failure);
+        Assert.Null(outcome.Reading);                      // „teraz” przeskoczyłby resztę luki – stan bieżący z ostatnią porcją
+        Assert.Equal(result.History.Count, outcome.Earlier.Count);
+    }
+
+    [Fact]
+    public async Task RecordJustAfterTheLastKnownReadingIsNotReadAgain()
+    {
+        // Granica to rekord zapisany przez poprzednią porcję, policzony wtedy o sekundę wcześniej niż teraz.
+        var records = Hourly(195);
+        var (device, clock) = Sensor(records);
+        var since = WallTime(records[191].Seconds).AddSeconds(-1);
+
+        var result = await new FlowerCareSession(device, clock).ReadAsync(since, FlowerCareHistoryOptions.Default, CancellationToken.None);
+
+        Assert.Equal(records.Skip(192).Select(r => r.Values), result.History.Select(h => h.Values));
+    }
+
+    [Fact]
+    public async Task NothingNewerThanTheLastKnownReading_ReadsOnlyTheEnds()
+    {
+        var (device, clock) = Sensor(Hourly(195));
+
+        var result = await new FlowerCareSession(device, clock).ReadAsync(Now.AddMinutes(-10), FlowerCareHistoryOptions.Default, CancellationToken.None);
+
+        Assert.Empty(result.History);
+        Assert.Null(result.HistoryPending);
+        Assert.Equal([0, 194], device.Requested);
+    }
+
+    [Fact]
+    public async Task CancellationByTheCallerIsNotABrokenHistory()
+    {
+        var (device, clock) = Sensor(Hourly(195));
+        using var cancel = new CancellationTokenSource();
+        device.OnRecord = count => { if (count == 5) cancel.Cancel(); };
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            new FlowerCareSession(device, clock).ReadAsync(null, FlowerCareHistoryOptions.Default, cancel.Token));
+    }
+}
+
+public class FlowerCareOutcomeTests
+{
+    private static readonly DateTimeOffset Connected = new(2026, 12, 3, 10, 0, 0, TimeSpan.Zero);
+    private static readonly FlowerCareValues Values = new(215, 300, 41, 620);
+
+    internal static SensorReadOutcome Map(FlowerCareResult result, DateTimeOffset? since) =>
+        FlowerCareOutcome.From(Fixtures.FlowerCare(), result, since, Connected, -70);
+
+    private static FlowerCareResult Result(int history, string? pending) =>
+        new(Values, 87, "3.3.6", Enumerable.Range(0, history).Select(i => new FlowerCareHistoryReading(Connected.AddHours(i - 50), Values)).ToArray(), 195, [])
+        { HistoryPending = pending };
+
+    [Fact]
+    public void CompleteHistory_IsAReadingWithTheCurrentStateAndHistory()
+    {
+        var outcome = Map(Result(3, null), Connected.AddHours(-4));
+        Assert.Equal((SensorReadFailure.None, 3, 87), (outcome.Failure, outcome.Earlier.Count, outcome.Reading!.BatteryPercent));
+        Assert.Equal(Connected, outcome.Reading.At);
+    }
+
+    [Fact]
+    public void PartOfTheHistory_IsIncompleteWithoutTheCurrentState()
+    {
+        var outcome = Map(Result(52, "koniec porcji, zostało ok. 143 rekordów"), null);
+        Assert.Equal((SensorReadFailure.Incomplete, 52), (outcome.Failure, outcome.Earlier.Count));
+        Assert.Null(outcome.Reading);
+        Assert.Contains("porcjami", outcome.Error);
+    }
+
+    [Fact]
+    public void NoHistoryAfterAShortGap_KeepsTheCurrentState()
+    {
+        // Zwykła praca: ostatni odczyt 2 h temu, połączenie urwało się przed historią – rekord, dwa zostają w czujniku.
+        var outcome = Map(Result(0, "połączenie przerwane w trakcie historii (A task was canceled.)"), Connected.AddHours(-2));
+        Assert.Equal(SensorReadFailure.None, outcome.Failure);
+        Assert.Equal(Connected, outcome.Reading!.At);
+        Assert.Contains(outcome.Notes, n => n.Contains("historia czujnika nieodczytana"));
+    }
+
+    [Theory]
+    [InlineData(26)]
+    [InlineData(null)]
+    public void NoHistoryAfterALongGap_IsAFailure_SoTheGapIsNotSkipped(int? hoursAgo)
+    {
+        var outcome = Map(Result(0, "połączenie przerwane w trakcie historii (A task was canceled.)"),
+            hoursAgo is { } hours ? Connected.AddHours(-hours) : null);
+        Assert.Equal(SensorReadFailure.Error, outcome.Failure);
+        Assert.Null(outcome.Reading);
+        Assert.Contains("odłożony", outcome.Error);
+    }
+}
+
 /// <summary>Atrapa czujnika Flower Care na poziomie charakterystyk GATT (zachowanie jak na sprzęcie 2026-11-24).</summary>
 internal sealed class FakeFlowerCare(IReadOnlyList<(uint Seconds, FlowerCareValues Values)> recordsOldestFirst, uint deviceTime, bool newestFirst)
     : IGattClient
@@ -186,6 +360,32 @@ internal sealed class FakeFlowerCare(IReadOnlyList<(uint Seconds, FlowerCareValu
     public byte[] Realtime { get; init; } = Convert.FromHexString("260103AE000000000000023C00FB349B");
     public List<int> Requested { get; } = [];
     public bool Cleared { get; private set; }
+
+    /// <summary>Zegar próby: każda operacja GATT go przesuwa, a zegar czujnika idzie razem z nim.</summary>
+    public ManualTimeProvider? Clock { get; init; }
+    public TimeSpan PerOperation { get; init; }
+
+    /// <summary>Po tylu odczytanych rekordach połączenie się urywa (jak Shiny po zerwaniu: „A task was canceled.”).</summary>
+    public int? FailAfterRecords { get; set; }
+
+    /// <summary>Wołane po każdym odczytanym rekordzie z ich liczbą.</summary>
+    public Action<int>? OnRecord { get; set; }
+
+    private DateTimeOffset? clockStart;
+    private int recordsRead;
+
+    private uint DeviceTime()
+    {
+        if (Clock is null) return deviceTime;
+        clockStart ??= Clock.GetUtcNow();
+        return deviceTime + (uint)(Clock.GetUtcNow() - clockStart.Value).TotalSeconds;
+    }
+
+    private void Operation(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        Clock?.Advance(PerOperation);
+    }
 
     private bool realtimeMode;
     private bool historyMode;
@@ -196,12 +396,19 @@ internal sealed class FakeFlowerCare(IReadOnlyList<(uint Seconds, FlowerCareValu
 
     public Task<byte[]> ReadAsync(string service, string characteristic, CancellationToken cancellationToken)
     {
+        Operation(cancellationToken);
+        if (historyMode && entry is not null && characteristic == FlowerCareProtocol.HistoryDataCharacteristic)
+        {
+            if (recordsRead >= FailAfterRecords) throw new TaskCanceledException();
+            recordsRead++;
+            OnRecord?.Invoke(recordsRead);
+        }
         byte[] value = (service, characteristic) switch
         {
             (FlowerCareProtocol.DataService, FlowerCareProtocol.FirmwareCharacteristic) => Convert.FromHexString("6439332E332E36"),
             (FlowerCareProtocol.DataService, FlowerCareProtocol.RealtimeCharacteristic) =>
                 realtimeMode ? Realtime : Convert.FromHexString("AABBCCDDEEFF99887766000000000000"),
-            (FlowerCareProtocol.HistoryService, FlowerCareProtocol.DeviceTimeCharacteristic) => LittleEndian(deviceTime),
+            (FlowerCareProtocol.HistoryService, FlowerCareProtocol.DeviceTimeCharacteristic) => LittleEndian(DeviceTime()),
             (FlowerCareProtocol.HistoryService, FlowerCareProtocol.HistoryDataCharacteristic) when historyMode && entry is { } index => Encode(Record(index)),
             (FlowerCareProtocol.HistoryService, FlowerCareProtocol.HistoryDataCharacteristic) when historyMode =>
                 [(byte)recordsOldestFirst.Count, (byte)(recordsOldestFirst.Count >> 8), 0, 0, 0xBA, 0x13, 0x08, 0, 0xD8, 0x15, 0x08, 0, 0, 0, 0, 0],
@@ -212,6 +419,7 @@ internal sealed class FakeFlowerCare(IReadOnlyList<(uint Seconds, FlowerCareValu
 
     public Task WriteAsync(string service, string characteristic, byte[] value, CancellationToken cancellationToken)
     {
+        Operation(cancellationToken);
         switch (service, characteristic, value)
         {
             case (FlowerCareProtocol.DataService, FlowerCareProtocol.CommandCharacteristic, [0xA0, 0x1F]): realtimeMode = true; break;

@@ -569,6 +569,29 @@ Stan z planu prac z tego dnia (przed usunięciem trybu samodzielnego):
   APK zbudowane: 16,4 MB zamiast 11,7 MB na Mono (`libcoreclr.so` i `libclrjit.so` w środku); na mi11 jeszcze nie. Przed wydaniem: próba BLE
   z Shiny 7 na bestia5 i runtime 11 na rasp3 (bez niego samoaktualizacja odmawia, agent zostaje na 0.4.3); potem APK na
   mi11 (ROADMAP, „Niesprawdzone na żywo”).
+- **2026-12-03** – **Flower Care: odczyt padał przy długiej historii** (wyszło przy próbie BLE z Shiny 7 na bestia5, ale
+  identycznie zawodziła 0.4.3 na Shiny 6): `read --mac 5C:85:7E:14:78:3C` kończył się po 11–13 s „A task was canceled.”,
+  a wyjątek zabierał też pomiar bieżący; 24–25.11 (0–2 rekordy historii) ten sam odczyt trwał 4,5–6 s. **Przyczyna
+  sprawdzona na sprzęcie** (bestia5, build z repozytorium z czasem każdego kroku, 11:18): **czujnik zrywa połączenie ok.
+  10 s po jego nawiązaniu** – także bezczynne (połączenie po 1,9 s, „Disconnected” w 11,98 s bez żadnej operacji); droga
+  agenta czytała historię od najnowszego rekordu (0,09 s na rekord) i po 77 rekordach, 10,0 s od początku sesji, Shiny
+  zgłosił „A task was canceled.”. Sesja bez granicy (diagnostyka) albo agent po kilkudniowej przerwie nie przeczytałby
+  czujnika już nigdy – luka rosłaby co godzinę. **Poprawka** (ARCHITEKTURA.md, zasada 8): historia porcjami od
+  najstarszego brakującego rekordu ku najnowszemu, porcja do 6 s od początku sesji; przeczytane rekordy zostają także
+  przy zerwanym połączeniu; niepełna historia to `Incomplete` z ciągłym odcinkiem od ostatniego znanego odczytu, bez
+  stanu bieżącego (zapisany „teraz” przeskoczyłby resztę luki) – zbieracz wraca po 2 min i czyta dalej; rekord najwyżej
+  2 min po ostatnim znanym odczycie uznawany za zapisany. `read --mac` nadrabia historię jak agent (połączenia co 10 s),
+  z `--verbose` pokazuje czas kroków i zmiany stanu połączenia. **Próba poprawki** (13:21–13:24, `read --mac --repeat 2
+  --verbose`): 198 rekordów w 6 porcjach po 29–36 rekordów, każda zakończona 6,0–6,1 s od początku sesji, zwykłym
+  rozłączeniem; porcje stykają się bez luk i powtórzeń (czas tego samego rekordu w kolejnych sesjach różnił się o 1–3 s),
+  siódme połączenie – „Failed to connect: Unreachable” (po 6 połączeniach w 2,5 min), następne – ostatnie 4 rekordy i
+  stan bieżący (13:24:35, wilgotność 11%, bateria 100%) w 5,4 s. Przy okazji: **najnowszy rekord ma indeks 0**, czasy
+  rekordów to wielokrotności 3600 s, w pamięci 198 rekordów przy zegarze 207 h – najstarszy z 10. godziny (25.11 07:39),
+  pierwszych 9 nie ma (przyczyna nieznana); Shiny zgłasza czasem „Connected” dwa razy i raz chwilowe „Disconnected”, po
+  których odczyt działa dalej. Testy na atrapie (porcje w obu kolejnościach pamięci, zerwanie, zerwanie przed historią,
+  granica o sekundę, zbieracz nadrabiający 185 rekordów luki), testy rozwiązania (781 zielonych, 141 pominiętych), APK
+  zbudowane. Na telefonie (ta sama sesja, `GattConnection`) – niesprawdzone; Android zaczyna sesję po odkryciu usług, więc
+  połączenie trwa tam porcję plus czas odkrywania.
 
 ## Tryb samodzielny i przejście na chmurę (0.1.0–0.2.1)
 

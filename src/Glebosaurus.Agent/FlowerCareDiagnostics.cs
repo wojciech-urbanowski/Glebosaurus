@@ -11,15 +11,24 @@ using Shiny.BluetoothLE;
 namespace Glebosaurus.Agent;
 
 /// <summary>
-/// <c>read --mac ADRES</c> dla czujnika Xiaomi Flower Care: jednorazowy odczyt tą samą drogą co agent (radio Shiny, sesja
-/// Flower Care, wynik zbieracza) – stan bieżący, bateria i cała historia z pamięci czujnika (do limitu sesji). Z --verbose
-/// najpierw osobne połączenie z surowymi danymi: tabela GATT, bajty baterii i pomiaru, zegar czujnika, rekordy z początku
-/// i końca pamięci. Historii nie kasuje i niczego w czujniku nie zmienia (tryb odczytu czujnik przełącza przy każdym połączeniu).
+/// <c>read --mac ADRES</c> dla czujnika Xiaomi Flower Care: odczyt tą samą drogą co agent (radio Shiny, sesja Flower Care,
+/// wynik zbieracza) – stan bieżący, bateria i historia z pamięci czujnika do granicy wstecz, jak u agenta przy czujniku bez
+/// odczytów. Długą historię sesja oddaje porcjami (<see cref="FlowerCareHistoryOptions"/>), więc kolejne połączenia idą co
+/// 10 s z granicą przesuniętą jak w zbieraczu, aż do stanu bieżącego; <c>--repeat N</c> powtarza to N razy (następne odczyty
+/// biorą już tylko nowe rekordy – jak w zwykłej pracy agenta). Z --verbose najpierw osobne połączenie z surowymi danymi:
+/// tabela GATT, bajty baterii i pomiaru, zegar czujnika, rekordy z początku i końca pamięci; potem przebieg każdej sesji z
+/// czasem kroków i zmianami stanu połączenia. Historii nie kasuje i niczego w czujniku nie zmienia (tryb odczytu czujnik
+/// przełącza przy każdym połączeniu).
 /// </summary>
 internal static class FlowerCareDiagnostics
 {
     /// <summary>Ile rekordów historii wypisać z początku i z końca pamięci.</summary>
     private const int HistoryEdge = 4;
+
+    /// <summary>Najwięcej porcji historii na jeden odczyt (240 rekordów to kilka porcji).</summary>
+    private const int MaxPortions = 12;
+
+    private static readonly TimeSpan Pause = TimeSpan.FromSeconds(10);
 
     public static async Task<int> ReadAsync(CliOptions options, CancellationToken cancellationToken)
     {
@@ -52,7 +61,7 @@ internal static class FlowerCareDiagnostics
             // Po rozłączeniu Shiny zwalnia urządzenie – drugie połączenie wymaga świeżego nasłuchu (agent i tak czyta zawsze
             // urządzenie z bieżącego nasłuchu), a tuż po zrzucie (pełna tabela GATT) połączenie potrafi się urwać po 2 s
             // (2026-11-24) – stąd przerwa jak między odczytami --repeat.
-            await Task.Delay(TimeSpan.FromSeconds(10), cancellationToken);
+            await Task.Delay(Pause, cancellationToken);
             if (await FindAsync() is not { } again) return ExitCodes.NotFound;
             target = again;
         }
@@ -60,31 +69,58 @@ internal static class FlowerCareDiagnostics
         var sensor = new SensorConfig { Id = "read", Name = "czujnik", Model = SensorModel.FlowerCare, Mac = BleAddress.Format(wanted) };
         var repeat = options.Repeat ?? 1;
         SensorReadOutcome outcome = null!;
-        for (var attempt = 1; attempt <= repeat; attempt++)
+        DateTimeOffset? since = null;      // jak u agenta: ostatni zapisany odczyt (na początku – czujnik bez odczytów)
+        for (int attempt = 1, portion = 1; attempt <= repeat;)
         {
-            if (attempt > 1)
+            if (attempt > 1 || portion > 1)
             {
-                await Task.Delay(TimeSpan.FromSeconds(10), cancellationToken);
+                await Task.Delay(Pause, cancellationToken);
                 if (await FindAsync() is not { } next) return ExitCodes.NotFound;
                 target = next;
             }
-            Console.WriteLine($"Odczyt drogą agenta (radio Shiny, sesja Flower Care){(repeat > 1 ? $", {attempt} z {repeat}" : "")}...");
-            outcome = await ReadOnceAsync(sensor, target, cancellationToken);
+            Console.WriteLine($"Odczyt drogą agenta (radio Shiny, sesja Flower Care){(repeat > 1 ? $", {attempt} z {repeat}" : "")}" +
+                $"{(portion > 1 ? $", porcja {portion}" : "")}, historia {(since is { } known ? $"nowsza niż {known.ToLocalTime():yyyy-MM-dd HH:mm:ss}" : "bez granicy")}...");
+            outcome = await ReadOnceAsync(sensor, target, since, options.Verbose, cancellationToken);
+            // Zbieracz zapisuje odczyty, więc ostatni znany odczyt przesuwa się na najnowszy z nich.
+            foreach (var at in outcome.Earlier.Select(e => e.At).Append(outcome.Reading?.At ?? DateTimeOffset.MinValue))
+                if (since is null || at > since) since = at;
+            if (outcome.Failure == SensorReadFailure.Incomplete && portion < MaxPortions)
+            {
+                portion++;
+                continue;
+            }
+            attempt++;
+            portion = 1;
         }
         return outcome.Failure == SensorReadFailure.None ? ExitCodes.Success : ExitCodes.NoData;
     }
 
-    private static async Task<SensorReadOutcome> ReadOnceAsync(SensorConfig sensor, SeenSensor target, CancellationToken cancellationToken)
+    private static async Task<SensorReadOutcome> ReadOnceAsync(SensorConfig sensor, SeenSensor target, DateTimeOffset? since, bool verbose,
+        CancellationToken cancellationToken)
     {
         var timer = System.Diagnostics.Stopwatch.StartNew();
-        var outcome = await ShinySensorRadio.ReadOneAsync(sensor, target, null, cancellationToken);
+        string Since() => string.Create(CultureInfo.InvariantCulture, $"[{timer.Elapsed.TotalSeconds:0.00} s od łączenia]");
+        // Z --verbose: przebieg sesji z czasem każdego kroku i zmiany stanu połączenia (kto i kiedy je zrywa).
+        using var status = verbose
+            ? target.Peripheral.WhenStatusChanged().Observe(state => Console.WriteLine($"  {Since()} stan połączenia: {state}"),
+                error => Console.WriteLine($"  {Since()} stan połączenia – błąd: {error.Message}"))
+            : null;
+        var outcome = await ShinySensorRadio.ReadOneAsync(sensor, target, since, cancellationToken,
+            verbose ? message => Console.WriteLine($"  {Since()} sesja {message}") : null);
         Console.WriteLine($"Wynik po {timer.Elapsed.TotalSeconds:0.0} s: {outcome.Failure}{(outcome.Error is null ? "" : " – " + outcome.Error)}, sygnał {SignalStats.Format(outcome.SignalDbm)}.");
         if (outcome.Earlier.Count > 0)
         {
             Console.WriteLine($"Historia z pamięci czujnika ({outcome.Earlier.Count}), od najstarszego:");
-            foreach (var earlier in outcome.Earlier) Console.WriteLine("  " + Describe(earlier));
+            // Bez --verbose tylko brzegi porcji – po nich widać, że kolejne porcje stykają się bez luk i powtórzeń.
+            var shown = verbose || outcome.Earlier.Count <= 2 * HistoryEdge ? outcome.Earlier
+                : [.. outcome.Earlier.Take(HistoryEdge), .. outcome.Earlier.TakeLast(HistoryEdge)];
+            for (var i = 0; i < shown.Count; i++)
+            {
+                if (i == HistoryEdge && shown.Count < outcome.Earlier.Count) Console.WriteLine($"  … ({outcome.Earlier.Count - shown.Count} rekordów)");
+                Console.WriteLine("  " + Describe(shown[i]));
+            }
         }
-        else Console.WriteLine("Historia: brak rekordów (czujnik zapisuje rekord co godzinę od włożenia baterii).");
+        else Console.WriteLine("Historia: brak nowych rekordów (czujnik zapisuje rekord co godzinę od włożenia baterii).");
         if (outcome.Reading is { } reading) Console.WriteLine("Stan bieżący: " + Describe(reading));
         foreach (var note in outcome.Notes) Console.WriteLine($"  Uwaga: {note}");
         return outcome;

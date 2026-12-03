@@ -103,8 +103,9 @@ internal static class Cli
               Jednorazowy odczyt jednego czujnika z pliku klucza; wypisuje też zaległe pomiary z czujnika (a on je potem kasuje).
           glebosaurus read --mac ADRES [--verbose] [--repeat N]
               Odczyt czujnika Xiaomi Flower Care tą samą drogą co agent: stan bieżący, bateria i historia z pamięci czujnika
-              (której nie kasuje). --verbose: najpierw surowe dane (tabela GATT, bajty, zegar czujnika, rekordy historii);
-              --repeat N: N odczytów w jednym procesie, co 10 s (próba kolejnych połączeń, jak w pracy agenta).
+              (której nie kasuje; długą – porcjami, kolejne połączenia co 10 s, jak agent nadrabiający lukę). --verbose:
+              najpierw surowe dane (tabela GATT, bajty, zegar czujnika, rekordy historii), potem przebieg sesji z czasem kroków;
+              --repeat N: N odczytów w jednym procesie, co 10 s (następne biorą już tylko nowe rekordy, jak w pracy agenta).
           glebosaurus listen --credentials PLIK [--seconds N] [--timeout N] [--linger N] [--out PLIK]
               Jak read, ale nie kończy po zebraniu wilgotności, temperatury i baterii: zostaje połączony, aż czujnik
               zamilknie na --linger sekund (domyślnie 20, najdłużej 5 min), i wypisuje każdą ramkę (komenda, DP, czas

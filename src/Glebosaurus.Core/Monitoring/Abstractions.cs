@@ -19,6 +19,8 @@ public enum SensorReadFailure
     /// <summary>
     /// Sesja urwała się (limit czasu) w trakcie historii czujnika: są zaległe pomiary (<see cref="SensorReadOutcome.Earlier"/>,
     /// czujnik już je skasował – trzeba je zapisać), ale nie ma stanu bieżącego; resztę czujnik odda przy następnym połączeniu.
+    /// Flower Care: historia czytana porcjami od najstarszego brakującego rekordu – stan bieżący dopiero z ostatnią porcją,
+    /// bo zapisany wcześniej przesunąłby ostatni znany odczyt ponad resztę luki (<see cref="FlowerCareOutcome.From"/>).
     /// </summary>
     Incomplete
 }
