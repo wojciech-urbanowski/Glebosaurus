@@ -66,8 +66,13 @@ internal sealed class GattConnection : BluetoothGattCallback, IGattLink, IGattCl
             var connection = new GattConnection();
             try
             {
+                // Android 17 (API 37) oznacza to wywołanie jako przestarzałe; następca ConnectGatt(BluetoothGattConnectionSettings, …)
+                // istnieje dopiero od API 37, a telefon (Android 14) go nie ma – zostaje sprawdzone wywołanie, dopóki nie ma telefonu
+                // z Androidem 17 do próby.
+#pragma warning disable CA1422
                 connection.gatt = device.ConnectGatt(context, false, connection, BluetoothTransports.Le)
                     ?? throw new IOException("Android nie rozpoczął połączenia GATT.");
+#pragma warning restore CA1422
                 await Await(connection.connected.Task, ConnectTimeout, "Czujnik nie przyjął połączenia", cancellationToken);
                 // Część telefonów zwraca pustą listę usług, gdy odkrywanie rusza w tej samej chwili co połączenie.
                 await Task.Delay(TimeSpan.FromMilliseconds(300), cancellationToken);

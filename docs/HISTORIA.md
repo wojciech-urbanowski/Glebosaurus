@@ -562,8 +562,11 @@ Stan z planu prac z tego dnia (przed usunięciem trybu samodzielnego):
   jedno SDK 11, runtime 11 w próbach na arm64; README i `install-linux.sh` – ASP.NET Core Runtime 11. Sprawdzone bez
   sprzętu: testy rozwiązania (768 zielonych, 141 pominiętych), testy SQL na próbnym projekcie 147/147, `web-preview.cs`
   się buduje, `test-install-linux.sh` w Git Bash (paczki linux-x64), paczka Windows zbudowana (`--version` z niej
-  działa, Shiny 7.2.2 w środku). APK: zestaw narzędzi ma platformę Android 36, a
-  `net11.0-android` wymaga API 37 (XA5207) – brakująca platforma do pobrania za zgodą użytkownika. Przed wydaniem: próba BLE
+  działa, Shiny 7.2.2 w środku). APK: `net11.0-android` wymaga platformy API 37 (XA5207 – zestaw narzędzi miał 36);
+  platformę i build-tools 37 dociągnął `build-android.ps1 -InstallDependencies` (za zgodą użytkownika). Na API 37
+  `BluetoothDevice.ConnectGatt(…, transport)` jest przestarzałe (CA1422), a następca z `BluetoothGattConnectionSettings` jest
+  dopiero od API 37 – w `GattConnection` zostaje sprawdzone wywołanie z wyłączonym ostrzeżeniem (telefon ma Androida 14).
+  APK zbudowane: 16,4 MB zamiast 11,7 MB na Mono (`libcoreclr.so` i `libclrjit.so` w środku); na mi11 jeszcze nie. Przed wydaniem: próba BLE
   z Shiny 7 na bestia5 i runtime 11 na rasp3 (bez niego samoaktualizacja odmawia, agent zostaje na 0.4.3); potem APK na
   mi11 (ROADMAP, „Niesprawdzone na żywo”).
 
