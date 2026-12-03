@@ -612,6 +612,17 @@ Stan z planu prac z tego dnia (przed usunięciem trybu samodzielnego):
   działa już inny monitor”) i nie ruszył obok agenta próby; po próbie wystartował o 15:42:39. ASP.NET Core Runtime 11
   na rasp3 – według użytkownika już zainstalowany (tego samego dnia), więc samoaktualizacja Pi do wydania na .NET 11 nie
   odmówi. Po wydaniu: APK na CoreCLR na mi11.
+- **2026-12-03** – **wydanie 0.5.0** (na prośbę użytkownika: .NET 11, Shiny 7.2.2, poprawka historii Flower Care; 0.5.0
+  zamiast 0.4.4, bo paczka Linux wymaga nowego runtime'u). Przed tagiem testy rozwiązania (781 zielonych, 141 pominiętych)
+  i APK 0.5.0 zbudowane lokalnie (16,4 MB). Tag `v0.5.0` na 450fd03: „Wydanie” (testy, paczki, próba instalacji na arm64 z
+  runtime 11), „Strona w chmurze” i CI zielone; wydanie opublikowane o 15:52 jako najnowsze (paczka Windows, linux-arm64,
+  oba skrypty, SHA256SUMS; bez APK). bestia5 i rasp3 wezmą je same o 03:30. **APK 0.5.0 na mi11** (pierwsze na CoreCLR, z
+  0.4.3 na Mono): telefon włączony przez użytkownika o 15:49 po przerwie od 10:27 (start 0.4.3 po `BOOT_COMPLETED`), APK
+  zainstalowane o 15:51:24, gdy w procesie nie było żadnego połączenia GATT. Agent wstał sam po `MY_PACKAGE_REPLACED` jako
+  0.5.0, sekrety z Android Keystore odczytane (rejestracja została), konfiguracja wersja 77, bez awarii (`logcat -b crash`
+  pusty). Pierwsze odczyty na CoreCLR o 15:55: Wiszący szafka (−83 dBm, 9 s od początku cyklu) i Hortensje nowe (−83 dBm),
+  natywne radio Androida bez błędów. Zostaje z ROADMAP: noc przy zgaszonym ekranie, bateria telefonu, start po restarcie
+  telefonu, skaner QR na 0.5.0.
 
 ## Tryb samodzielny i przejście na chmurę (0.1.0–0.2.1)
 
