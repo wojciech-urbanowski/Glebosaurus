@@ -592,6 +592,25 @@ Stan z planu prac z tego dnia (przed usunięciem trybu samodzielnego):
   granica o sekundę, zbieracz nadrabiający 185 rekordów luki), testy rozwiązania (781 zielonych, 141 pominiętych), APK
   zbudowane. Na telefonie (ta sama sesja, `GattConnection`) – niesprawdzone; Android zaczyna sesję po odkryciu usług, więc
   połączenie trwa tam porcję plus czas odkrywania.
+- **2026-12-03** – **BLE z Shiny 7.2.2 (.NET 11) sprawdzone na bestia5** (próba przed wydaniem, za zgodą użytkownika;
+  mi11 wyłączony od 10:27, więc bestia5 był jedynym czytelnikiem). Agent zbudowany z repozytorium (ac2b379, z poprawką
+  Flower Care). **Część A** obok usługi (10:28): `scan` 60 s – 5 czujników Tuya (UUID Tuya, sparowane) i Flower Care z
+  danymi z reklam, RSSI bez wartości w ok. 1/3 pakietów jak na Shiny 6; surowy GATT Flower Care (połączenie, usługi,
+  odczyt, zapis trybu, historia) działał. **Część B** (13:31–15:41): `glebosaurus stop` usługi (czysto w 1 s, dzierżawy
+  oddane), potem `run --minutes 130` jako ten sam agent bestia5 z kopią konfiguracji bez `web` i `cloud.backup`, z
+  osobną bazą w katalogu próby (Temp, usunięty po próbie razem z tokenem). Konfiguracja z chmury (wersja 77) od razu;
+  8 czujników przejętych w ciągu 4 min, bez zbędnego połączenia (w chmurze odczyty sprzed 13–122 min); **10 udanych
+  odczytów 9 czujników** – 8 Tuya (−74…−80 dBm) i Flower Care „Parapet w środku” (11 s, 3 rekordy historii od ostatniego
+  odczytu w chmurze, bo baza próby była pusta, −50 dBm). Błędy tylko znane z Shiny 6: 2× „nie znaleziono w reklamach BLE w
+  oknie 60 s” (Cyprysek, Laurowiśnia wejście) i 1× „Failed to connect: Unreachable” (Wiszący wejście, −79 dBm), za
+  każdym razem następna próba po 2–3 min udana (dzienniki usługi na Shiny 6 z ostatniego tygodnia: 1–9 „nie znaleziono”
+  dziennie, „Unreachable” 1.12 i 3.12 rano); bez `COMException` i bez przekroczeń czasu. Nasłuch: 14 nasłuchów na
+  godzinę, słyszanych średnio 6,4 z 12 czujników, 6,1–7,2 pakietu na czujnik – jak usługa na Shiny 6 tego dnia rano
+  (6,1–7,0 czujnika, 6,7–7,8 pakietu). Odczyty doszły do chmury: usługa po powrocie dopisała z kopii odczytów 20 odczytów
+  z próby. Zatrzymanie po 130 min czyste (kod 0). Przy okazji: strażnik zadania Harmonogramu (powtórka co godzinę od
+  zalogowania) podniósł usługę już o 13:42 – jej monitor co 5 min trafiał na blokadę jednej instancji („Na tym koncie
+  działa już inny monitor”) i nie ruszył obok agenta próby; po próbie wystartował o 15:42:39. Zostało przed wydaniem:
+  ASP.NET Core Runtime 11 na rasp3; po wydaniu APK na CoreCLR na mi11.
 
 ## Tryb samodzielny i przejście na chmurę (0.1.0–0.2.1)
 

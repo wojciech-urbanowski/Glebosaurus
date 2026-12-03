@@ -44,7 +44,7 @@ zbieracz, 9 czujników):
 | Czujnik | kalibracja wilgotności; profil `ojzlzzsw`; czy niesparowany czujnik zawsze milknie po oknie 20 s |
 | Flower Care | (wydanie 0.4.0 i migracja na prawdziwym projekcie ✔ 2026-11-24; odczyty na żądanie z chmury przez bestia5, z historią z pamięci czujnika ✔ 2026-11-25) zwykłe odczyty co odstęp w dłuższej pracy; kolejność i pojemność pamięci historii (pierwsze rekordy po godzinie od włożenia baterii); odczyt na telefonie (APK); bateria przy odczycie co 2 h; próg podlania w skali tego czujnika |
 | Bateria | rzadsze odpytywanie (wydanie 0.2.7 z 2026-11-20; APK na mi11 od 15:36): połączenia na dobę, przejęcia i opóźnienia z odczytów w chmurze, bateria telefonu – HISTORIA.md, „Rzadsze odpytywanie – jak sprawdzić”; potem tryb skanu Balanced dla nasłuchu na telefonie (po 1–2 dniach godzinnych podsumowań nasłuchu) |
-| .NET 11 | (w kodzie od 2026-12-03, jeszcze bez wydania) przed wydaniem: BLE z Shiny 7.2.2 na bestia5 (`scan`, `read` Tuya i Flower Care, `run --minutes N`) i ASP.NET Core Runtime 11 na rasp3 (bez niego samoaktualizacja odmawia); APK na CoreCLR na mi11 – noc przy zgaszonym ekranie, bateria, start po restarcie i po aktualizacji, skaner QR |
+| .NET 11 | (w kodzie od 2026-12-03, jeszcze bez wydania; BLE z Shiny 7.2.2 na bestia5 sprawdzone 2026-12-03 – `scan`, Flower Care, `run --minutes 130` z Tuya i Flower Care) przed wydaniem: ASP.NET Core Runtime 11 na rasp3 (bez niego samoaktualizacja odmawia); APK na CoreCLR na mi11 – noc przy zgaszonym ekranie, bateria, start po restarcie i po aktualizacji, skaner QR |
 
 ### Następne kroki (w tej kolejności)
 
