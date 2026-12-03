@@ -6,7 +6,7 @@ użycie – [README](../README.md); kiedy co zrobiono i sprawdzono na sprzęcie 
 Wielkości: **S** – dzień lub mniej, **M** – kilka dni, **L** – tydzień lub więcej (przy pracy w wolnych chwilach).
 Stan: ✔ zrobione · ◐ w toku albo częściowo · ○ do zrobienia.
 
-## Stan w skrócie (wersja 0.4.3)
+## Stan w skrócie (wersja 0.5.0)
 
 **Działa i pracuje na co dzień** (u autora: komputer z Windows 11 jako nadawca i telefon z Androidem jako drugi
 zbieracz, 9 czujników):
@@ -27,7 +27,9 @@ zbieracz, 9 czujników):
   skrócony z kafelkami, od 2026-11-22), historia czujnika,
   alerty z potwierdzeniem i wyciszeniami, historia maili, edytor konfiguracji, parowanie zdalne;
 - czujnik **Xiaomi Flower Care** (HHCCJCY01, wydanie 0.4.0 z 2026-11-24, na prawdziwym projekcie): bez parowania, po adresie MAC; światło i
-  żyzność w odczytach, na stronie, w panelu i w mailach, historia z pamięci czujnika bez kasowania;
+  żyzność w odczytach, na stronie, w panelu i w mailach, historia z pamięci czujnika bez kasowania (od wydania 0.5.0
+  porcjami, bo czujnik zrywa połączenie po ok. 10 s);
+- .NET 11 i Shiny.BluetoothLE 7.2.2 (wydanie 0.5.0 z 2026-12-03; Raspberry Pi potrzebuje ASP.NET Core Runtime 11);
 - CI na każdy push, wydania z tagu `v*`.
 
 **Niesprawdzone na żywo:**
@@ -44,7 +46,7 @@ zbieracz, 9 czujników):
 | Czujnik | kalibracja wilgotności; profil `ojzlzzsw`; czy niesparowany czujnik zawsze milknie po oknie 20 s |
 | Flower Care | (wydanie 0.4.0 i migracja na prawdziwym projekcie ✔ 2026-11-24; odczyty na żądanie z chmury przez bestia5, z historią z pamięci czujnika ✔ 2026-11-25) zwykłe odczyty co odstęp w dłuższej pracy; kolejność i pojemność pamięci historii (pierwsze rekordy po godzinie od włożenia baterii); odczyt na telefonie (APK); bateria przy odczycie co 2 h; próg podlania w skali tego czujnika |
 | Bateria | rzadsze odpytywanie (wydanie 0.2.7 z 2026-11-20; APK na mi11 od 15:36): połączenia na dobę, przejęcia i opóźnienia z odczytów w chmurze, bateria telefonu – HISTORIA.md, „Rzadsze odpytywanie – jak sprawdzić”; potem tryb skanu Balanced dla nasłuchu na telefonie (po 1–2 dniach godzinnych podsumowań nasłuchu) |
-| .NET 11 | (w kodzie od 2026-12-03, jeszcze bez wydania; BLE z Shiny 7.2.2 na bestia5 sprawdzone 2026-12-03 – `scan`, Flower Care, `run --minutes 130` z Tuya i Flower Care; ASP.NET Core Runtime 11 na rasp3 jest od 2026-12-03) po wydaniu: samoaktualizacja rasp3 i bestia5 na .NET 11; APK na CoreCLR na mi11 – noc przy zgaszonym ekranie, bateria, start po restarcie i po aktualizacji, skaner QR |
+| .NET 11 | (wydanie 0.5.0 z 2026-12-03; BLE z Shiny 7.2.2 na bestia5 sprawdzone 2026-12-03 – `scan`, Flower Care, `run --minutes 130` z Tuya i Flower Care; ASP.NET Core Runtime 11 na rasp3 jest od 2026-12-03) po wydaniu: samoaktualizacja rasp3 i bestia5 na .NET 11; APK na CoreCLR na mi11 – noc przy zgaszonym ekranie, bateria, start po restarcie i po aktualizacji, skaner QR |
 
 ### Następne kroki (w tej kolejności)
 
