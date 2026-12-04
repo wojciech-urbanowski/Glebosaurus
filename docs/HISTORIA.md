@@ -623,6 +623,13 @@ Stan z planu prac z tego dnia (przed usunięciem trybu samodzielnego):
   pusty). Pierwsze odczyty na CoreCLR o 15:55: Wiszący szafka (−83 dBm, 9 s od początku cyklu) i Hortensje nowe (−83 dBm),
   natywne radio Androida bez błędów. Zostaje z ROADMAP: noc przy zgaszonym ekranie, bateria telefonu, start po restarcie
   telefonu, skaner QR na 0.5.0.
+- **2026-12-04** – **samoaktualizacja do 0.5.0** (sprawdzenie zaplanowane, tylko odczyt, o 22:41): w chmurze bestia5,
+  rasp3 i mi11 na 0.5.0, sygnały życia świeże (22:39–22:41). **rasp3** przeszedł sam (pora z chmury nieznana; runtime 11
+  wystarczył). **bestia5** spał od 00:09 do 07:54, więc 03:30 przepadło – aktualizację wzięło sprawdzenie przy starcie
+  usługi o 07:54:45 (0.4.3 → skrypt `install-windows-0.5.0.ps1` → 0.5.0 o 07:54:59, monitor wstał, `install-last.log`
+  bez błędów). Po aktualizacji konfiguracja z chmury (wersja 77), kopia zapasowa chmury o 08:05, odczyty Zioła (08:30,
+  10:35, 12:41), nasłuch 5–7 z 12 czujników; potem uśpienie 12:57–22:30 i ponowny start 0.5.0 bez błędów (bez `[ERR]`
+  i `[WRN]` po aktualizacji; tylko znane notki Kestrela o heartbeacie).
 
 ## Tryb samodzielny i przejście na chmurę (0.1.0–0.2.1)
 
