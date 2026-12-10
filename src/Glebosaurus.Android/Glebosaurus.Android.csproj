@@ -36,7 +36,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.Logging" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="11.0.1" />
     <!-- Skaner kodów QR z Usług Google Play: własny ekran aparatu, bez uprawnienia do aparatu w aplikacji. -->
     <PackageReference Include="Xamarin.GooglePlayServices.Code.Scanner" Version="116.1.0.17" />
     <ProjectReference Include="..\Glebosaurus.Tuya\Glebosaurus.Tuya.csproj" />

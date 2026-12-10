@@ -630,6 +630,15 @@ Stan z planu prac z tego dnia (przed usunięciem trybu samodzielnego):
   bez błędów). Po aktualizacji konfiguracja z chmury (wersja 77), kopia zapasowa chmury o 08:05, odczyty Zioła (08:30,
   10:35, 12:41), nasłuch 5–7 z 12 czujników; potem uśpienie 12:57–22:30 i ponowny start 0.5.0 bez błędów (bez `[ERR]`
   i `[WRN]` po aktualizacji; tylko znane notki Kestrela o heartbeacie).
+- **2026-12-10** – **pakiety NuGet podbite** (na prośbę użytkownika, wersje według API NuGet): Microsoft.Extensions.*
+  (DependencyInjection, Logging, Logging.Console), System.Security.Cryptography.ProtectedData i Microsoft.Data.Sqlite
+  11.0.0 → 11.0.1, MailKit 5.0.0 → 5.1.0, Microsoft.NET.Test.Sdk 18.12.0 → 18.13.0, xunit.v3 4.0.3 → 4.0.4,
+  xunit.runner.visualstudio 4.0.1 → 4.0.2; Shiny, Npgsql, QRCoder, Jint i skaner QR Google Play już najnowsze. Testy
+  rozwiązania zielone (781, 141 pominiętych), APK zbudowany (bez instalacji). MailKit 5.1: zmiana po STARTTLS nas nie
+  dotyczy (465, `SslOnConnect`), adres odbiorcy bez domeny rzuci wyjątkiem w `MailboxAddress.Parse`; prawdziwej
+  wysyłki nie próbowano. Osobno .NET 11.0.1 (2026-12-08, poprawki bezpieczeństwa): paczka Windows i APK
+  dostaną go z najbliższym wydaniem (narzędzia Androida trzeba podnieść z SDK 11.0.100), rasp3 – po aktualizacji
+  ASP.NET Core Runtime przez użytkownika.
 
 ## Tryb samodzielny i przejście na chmurę (0.1.0–0.2.1)
 
