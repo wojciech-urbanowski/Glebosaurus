@@ -641,6 +641,13 @@ Stan z planu prac z tego dnia (przed usunięciem trybu samodzielnego):
   Androida (na prośbę użytkownika) podniesione z SDK 11.0.100 do 11.0.101 (`dotnet-install.ps1` z podpisem Microsoftu),
   obciążenie android 37.2.31 → 37.2.65 (zestaw 11.0.101.1); czysty build APK ma `System.Private.CoreLib` 11.0.1 i pakiet
   CoreCLR 37.2.65 (16.4 MB). Na mi11 jeszcze nie zainstalowany (tam APK 0.5.0 z runtime 11.0.0).
+- **2026-12-10** – **wydanie 0.5.1** (na prośbę użytkownika: runtime .NET 11.0.1 i pakiety z wpisu wyżej; bez zmian w
+  zachowaniu i bez migracji). Przed tagiem testy rozwiązania zielone (781, 141 pominiętych), CI zielone na 8ecf4a4 i
+  d0f9c44. Tag `v0.5.1` na d0f9c44 o 12:16 UTC – „Wydanie” zielone, opublikowane o 12:19 jako najnowsze (paczka Windows
+  64.6 MB, linux-arm64 4.3 MB, oba skrypty instalacji, `SHA256SUMS`; bez APK). „Strona w chmurze” z tagu padła w
+  deploy-pages („No artifacts named github-pages”, jak przy 0.2.11) – pomogło `gh workflow run pages.yml --ref v0.5.1`
+  (12:20); `web/` bez zmian od v0.5.0. APK 0.5.1 zbudowany lokalnie, na mi11 nie (użytkownik: „nie teraz”).
+  Samoaktualizacja bestia5 i rasp3 – do sprawdzenia.
 
 ## Tryb samodzielny i przejście na chmurę (0.1.0–0.2.1)
 
