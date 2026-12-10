@@ -636,9 +636,11 @@ Stan z planu prac z tego dnia (przed usunięciem trybu samodzielnego):
   xunit.runner.visualstudio 4.0.1 → 4.0.2; Shiny, Npgsql, QRCoder, Jint i skaner QR Google Play już najnowsze. Testy
   rozwiązania zielone (781, 141 pominiętych), APK zbudowany (bez instalacji). MailKit 5.1: zmiana po STARTTLS nas nie
   dotyczy (465, `SslOnConnect`), adres odbiorcy bez domeny rzuci wyjątkiem w `MailboxAddress.Parse`; prawdziwej
-  wysyłki nie próbowano. Osobno .NET 11.0.1 (2026-12-08, poprawki bezpieczeństwa): paczka Windows i APK
-  dostaną go z najbliższym wydaniem (narzędzia Androida trzeba podnieść z SDK 11.0.100), rasp3 – po aktualizacji
-  ASP.NET Core Runtime przez użytkownika.
+  wysyłki nie próbowano. Osobno .NET 11.0.1 (2026-12-08, poprawki bezpieczeństwa): paczka Windows dostanie go z
+  najbliższym wydaniem (CI bierze `11.0.x`), rasp3 – po aktualizacji ASP.NET Core Runtime przez użytkownika. Narzędzia
+  Androida (na prośbę użytkownika) podniesione z SDK 11.0.100 do 11.0.101 (`dotnet-install.ps1` z podpisem Microsoftu),
+  obciążenie android 37.2.31 → 37.2.65 (zestaw 11.0.101.1); czysty build APK ma `System.Private.CoreLib` 11.0.1 i pakiet
+  CoreCLR 37.2.65 (16.4 MB). Na mi11 jeszcze nie zainstalowany (tam APK 0.5.0 z runtime 11.0.0).
 
 ## Tryb samodzielny i przejście na chmurę (0.1.0–0.2.1)
 
