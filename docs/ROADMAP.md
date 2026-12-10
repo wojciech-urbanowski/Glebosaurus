@@ -6,7 +6,7 @@ użycie – [README](../README.md); kiedy co zrobiono i sprawdzono na sprzęcie 
 Wielkości: **S** – dzień lub mniej, **M** – kilka dni, **L** – tydzień lub więcej (przy pracy w wolnych chwilach).
 Stan: ✔ zrobione · ◐ w toku albo częściowo · ○ do zrobienia.
 
-## Stan w skrócie (wersja 0.5.0)
+## Stan w skrócie (wersja 0.5.1)
 
 **Działa i pracuje na co dzień** (u autora: komputer z Windows 11 jako nadawca i telefon z Androidem jako drugi
 zbieracz, 9 czujników):
@@ -30,6 +30,8 @@ zbieracz, 9 czujników):
   żyzność w odczytach, na stronie, w panelu i w mailach, historia z pamięci czujnika bez kasowania (od wydania 0.5.0
   porcjami, bo czujnik zrywa połączenie po ok. 10 s);
 - .NET 11 i Shiny.BluetoothLE 7.2.2 (wydanie 0.5.0 z 2026-12-03; Raspberry Pi potrzebuje ASP.NET Core Runtime 11);
+  0.5.1 (w kodzie od 2026-12-10, jeszcze bez wydania): runtime .NET 11.0.1 z poprawkami bezpieczeństwa w paczce Windows
+  i w APK, odświeżone pakiety NuGet (MailKit 5.1.0);
 - CI na każdy push, wydania z tagu `v*`.
 
 **Niesprawdzone na żywo:**
