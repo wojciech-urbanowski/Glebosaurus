@@ -13,8 +13,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Shiny.BluetoothLE" Version="7.2.2" />
-    <PackageReference Include="Shiny.BluetoothLE.Linux" Version="7.2.2" Condition="!$(TargetFramework.Contains('windows'))" />
+    <PackageReference Include="Shiny.BluetoothLE" Version="7.3.1" />
+    <PackageReference Include="Shiny.BluetoothLE.Linux" Version="7.3.1" Condition="!$(TargetFramework.Contains('windows'))" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
     <PackageReference Include="Microsoft.Extensions.Logging" Version="11.0.1" />
     <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="11.0.1" />
