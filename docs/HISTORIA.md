@@ -661,7 +661,13 @@ Stan z planu prac z tego dnia (przed usunięciem trybu samodzielnego):
   użytkownika testy SQL zielone (151, z Auth i Data API) i podgląd strony (`tools/web-preview.cs`): edytor pokazuje
   „bez alertu” / „z alertem”, pole wyboru zapisuje się, strona czujnika pokazuje stan, układ na 375 px w porządku.
   Zamknięcie otwartych alertów przez migrację nie miało na próbnej bazie czego zamknąć (baza czyszczona przed testami).
-  Prawdziwy projekt bez migracji.
+- **2026-12-13** – **migracja `20261213120000_battery_alert_off` na prawdziwym projekcie** (na prośbę użytkownika;
+  plan `cloud migrate` bez `--confirm` – brakowała tylko ta jedna): zastosowana o 14:48:21 UTC, potem „schemat aktualny”.
+  W kopii sprzed migracji (13:16 UTC) był jeden otwarty alert baterii – #68 Laurowiśnia szafka, otwarty 2026-12-12 15:38
+  UTC, mail raz (przypomnienie przyszłoby o 15:38 UTC). Świeża kopia (tylko odczyt, usunięta po sprawdzeniu): #68
+  zamknięty o 14:48:21 UTC, otwartych alertów baterii brak, wszystkie 12 czujników `low_battery_alert = false`, progi bez
+  zmian (10 × 18%, po jednym 5% i 9%). Usługa bestia5 (0.5.1) bez `[ERR]`. Nadawcy i strona na 0.5.1 do wydania – pole
+  wyboru przy czujniku przyjdzie z nowym wydaniem (strona sprzed migracji pola nie zna i go nie zmienia).
 
 ## Tryb samodzielny i przejście na chmurę (0.1.0–0.2.1)
 
