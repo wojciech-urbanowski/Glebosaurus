@@ -668,6 +668,17 @@ Stan z planu prac z tego dnia (przed usunięciem trybu samodzielnego):
   zamknięty o 14:48:21 UTC, otwartych alertów baterii brak, wszystkie 12 czujników `low_battery_alert = false`, progi bez
   zmian (10 × 18%, po jednym 5% i 9%). Usługa bestia5 (0.5.1) bez `[ERR]`. Nadawcy i strona na 0.5.1 do wydania – pole
   wyboru przy czujniku przyjdzie z nowym wydaniem (strona sprzed migracji pola nie zna i go nie zmienia).
+- **2026-12-13** – **wydanie 0.5.2** (na prośbę użytkownika: alert baterii z wpisów wyżej). Przed tagiem testy
+  rozwiązania zielone (785, 145 pominiętych; testy SQL osobno 151 ✔), CI zielone na a7e8d61. Tag `v0.5.2` o 15:03 UTC –
+  „Wydanie” zielone, opublikowane o 15:06 jako najnowsze (paczka Windows 61.6 MB, linux-arm64 4.1 MB, oba skrypty,
+  `SHA256SUMS`; bez APK). „Strona w chmurze” z tagu tym razem przeszła od razu; GitHub Pages serwuje
+  `REQUIRED_MIGRATION = '20261213120000'` i pole `lowBatteryAlert` w edytorze. APK 0.5.2 zbudowany lokalnie, na mi11
+  nie (niepotrzebny – telefon nie liczy alertów; mi11 dalej na 0.5.0). Samoaktualizacja bestia5 i rasp3 – do sprawdzenia.
+  Po tagu na `main` (do następnego wydania): Shiny.BluetoothLE i .Linux 7.2.2 → 7.3.1 (z 2026-12-11; porównanie na
+  GitHubie – kod BLE Windows, Linuksa i Shiny.Core bez zmian, zmiany tylko w wersji przeglądarkowej) i
+  Xamarin.GooglePlayServices.Code.Scanner 116.1.0.17 → 116.1.0.18 (z 2026-12-10, zależności Google DataTransport 5.0.0);
+  reszta pakietów i .NET 11.0.1 / SDK 11.0.101 najnowsze. Testy zielone (785), APK zbudowany – plik
+  `publish/android/Glebosaurus-0.5.2-android.apk` jest już z nowym skanerem, nie z tagu.
 
 ## Tryb samodzielny i przejście na chmurę (0.1.0–0.2.1)
 
