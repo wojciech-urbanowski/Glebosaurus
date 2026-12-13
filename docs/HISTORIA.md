@@ -656,8 +656,12 @@ Stan z planu prac z tego dnia (przed usunięciem trybu samodzielnego):
   `alert = null` – nadawca 0.5.1 czyta tylko `created`), więc na produkcji zmiana zadziała od migracji. Nadawca z nowym
   kodem nie liczy alertu baterii przy wyłączonym ustawieniu i zamyka otwarty bez maila; próg baterii dalej podświetla
   baterię (pulpit, strona czujnika, raport, panel). Na stronie pole wyboru w edytorze czujnika, `REQUIRED_MIGRATION`
-  podbite. Testy bez chmury zielone; **testów SQL nie uruchomiono** – pooler próbnego projektu odpowiada
-  „tenant/user … not found” (prawdopodobnie projekt wstrzymany na darmowym planie). Prawdziwy projekt bez migracji.
+  podbite. Testy bez chmury zielone (785, 145 pominiętych). Pooler próbnego projektu odpowiadał najpierw
+  „tenant/user postgres.<id> not found” – projekt był wstrzymany (darmowy plan po tygodniu bez ruchu); po wznowieniu przez
+  użytkownika testy SQL zielone (151, z Auth i Data API) i podgląd strony (`tools/web-preview.cs`): edytor pokazuje
+  „bez alertu” / „z alertem”, pole wyboru zapisuje się, strona czujnika pokazuje stan, układ na 375 px w porządku.
+  Zamknięcie otwartych alertów przez migrację nie miało na próbnej bazie czego zamknąć (baza czyszczona przed testami).
+  Prawdziwy projekt bez migracji.
 
 ## Tryb samodzielny i przejście na chmurę (0.1.0–0.2.1)
 
