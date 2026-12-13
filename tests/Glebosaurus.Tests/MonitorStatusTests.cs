@@ -22,6 +22,7 @@ public class MonitorStatusTests
         using var db = new TempStore();
         var fikus = Fixtures.Sensor("s2", "Fikus", "17aaad78f40b0a74");
         fikus.Tuya.Mac = "DC:23:51:CC:03:CA";
+        fikus.LowBatteryAlert = true;
         var config = Fixtures.Config(Fixtures.Sensor("s1", "Monstera"), fikus);
         config.Reports.Times = ["07:00", "19:00"];
         await db.Store.AddReadingAsync(Fixtures.Reading("s1", Fixtures.T0 - TimeSpan.FromMinutes(5), moisture: 20, battery: 15), Ct);
@@ -44,7 +45,8 @@ public class MonitorStatusTests
         Assert.Equal("Monstera", monstera.Name);
         Assert.Equal(20, monstera.Latest!.MoisturePercent);
         Assert.Equal("red", monstera.MoistureTone);
-        Assert.True(monstera.BatteryLow);
+        Assert.True(monstera.BatteryLow);                                           // próg podświetla baterię…
+        Assert.False(monstera.LowBatteryAlert);                                     // …choć alert baterii jest wyłączony
         Assert.Equal(Fixtures.T0 + TimeSpan.FromMinutes(10), monstera.NextReadAt);   // 15 min od odczytu
         Assert.Equal(["czas podlać"], monstera.OpenAlerts);
         Assert.Null(monstera.LastResult);                                           // od startu jeszcze nie próbował
@@ -56,6 +58,7 @@ public class MonitorStatusTests
         Assert.Equal("notFound", fikusStatus.LastResult);
         Assert.Equal(3, fikusStatus.Failures);
         Assert.Equal(-90, fikusStatus.LastSignalDbm);
+        Assert.True(fikusStatus.LowBatteryAlert);
 
         var alert = Assert.Single(status.Alerts);
         Assert.Equal("Monstera", alert.SensorName);

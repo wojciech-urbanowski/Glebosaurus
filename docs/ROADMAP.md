@@ -32,6 +32,9 @@ zbieracz, 9 czujników):
 - .NET 11 i Shiny.BluetoothLE 7.2.2 (wydanie 0.5.0 z 2026-12-03; Raspberry Pi potrzebuje ASP.NET Core Runtime 11);
   wydanie 0.5.1 z 2026-12-10: runtime .NET 11.0.1 z poprawkami bezpieczeństwa w paczce Windows i w APK, odświeżone
   pakiety NuGet (MailKit 5.1.0);
+- alert „słaba bateria” domyślnie wyłączony, włączany przy czujniku na stronie (w kodzie od 2026-12-13, migracja
+  `20261213120000_battery_alert_off` – zamyka otwarte alerty baterii; na prawdziwym projekcie jeszcze nie); próg baterii
+  dalej podświetla baterię;
 - CI na każdy push, wydania z tagu `v*`.
 
 **Niesprawdzone na żywo:**
@@ -48,6 +51,7 @@ zbieracz, 9 czujników):
 | Czujnik | kalibracja wilgotności; profil `ojzlzzsw`; czy niesparowany czujnik zawsze milknie po oknie 20 s |
 | Flower Care | (wydanie 0.4.0 i migracja na prawdziwym projekcie ✔ 2026-11-24; odczyty na żądanie z chmury przez bestia5, z historią z pamięci czujnika ✔ 2026-11-25) zwykłe odczyty co odstęp w dłuższej pracy; kolejność i pojemność pamięci historii (pierwsze rekordy po godzinie od włożenia baterii); odczyt na telefonie (APK); bateria przy odczycie co 2 h; próg podlania w skali tego czujnika |
 | Bateria | rzadsze odpytywanie (wydanie 0.2.7 z 2026-11-20; APK na mi11 od 15:36): połączenia na dobę, przejęcia i opóźnienia z odczytów w chmurze, bateria telefonu – HISTORIA.md, „Rzadsze odpytywanie – jak sprawdzić”; potem tryb skanu Balanced dla nasłuchu na telefonie (po 1–2 dniach godzinnych podsumowań nasłuchu) |
+| Alert baterii | testy SQL nowej migracji na próbnym projekcie (2026-12-13 baza nieosiągalna); migracja prawdziwego projektu, potem wydanie ze stroną (pole wyboru przy czujniku – nowa strona wymaga migracji) |
 | .NET 11 | (wydanie 0.5.0 z 2026-12-03; BLE z Shiny 7.2.2 na bestia5 sprawdzone 2026-12-03 – `scan`, Flower Care, `run --minutes 130` z Tuya i Flower Care; ASP.NET Core Runtime 11 na rasp3 jest od 2026-12-03; APK 0.5.0 na CoreCLR na mi11 od 2026-12-03 – start po aktualizacji i pierwsze odczyty ✔; samoaktualizacja bestia5 i rasp3 na 0.5.0 ✔ 2026-12-04 – bestia5 przy starcie usługi po uśpieniu, nie o 03:30) na mi11 noc przy zgaszonym ekranie, bateria, start po restarcie telefonu, skaner QR |
 
 ### Następne kroki (w tej kolejności)
@@ -235,6 +239,9 @@ Supabase Auth, logowanie z TOTP, `cloud owner`) i GitHub Pages.
   wysyła maili, a brak nadawcy zgłasza healthchecks.io; dzierżawa czujnika 30 min; funkcje SQL testowane na próbnym
   projekcie, bez Dockera; log administratora – osobny mail od każdego agenta.
 - Alert „brak odczytów”: cisza od ostatniego odczytu, ale 30 min okresu ochronnego po starcie i uśpieniu.
+- Alert „słaba bateria” (2026-12-13): domyślnie wyłączony, włączany przy czujniku – wskazanie baterii jest zaniżane pod
+  obciążeniem radia, a martwy czujnik i tak da „brak odczytów”; istniejące czujniki wyłączone migracją, a `alert_open`
+  nie otwiera wyłączonego alertu (działa od migracji, bez czekania na aktualizację nadawców).
 - Odstęp odczytów: 2 h 5 min.
 - Tryb samodzielny usunięty; konfiguracja chmury tylko na stronie w chmurze (plik właściciela i `cloud config` usunięte
   2026-11-21).

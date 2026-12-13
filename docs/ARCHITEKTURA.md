@@ -289,7 +289,12 @@ Interfejsy brzegowe, dzięki którym silniki testuje się bez sprzętu: `IGattLi
    wkłada baterie); przy kilku niesparowanych kandydatach wymaga `--mac`.
 9. **Alerty i raporty.** Liczy je nadawca z odczytów wszystkich agentów (`AlertEvaluator`): progi per czujnik z
    histerezą i kilkoma kolejnymi odczytami („czas podlać”), niska bateria (DP15 – docelowo trend albo DP14), „brak
-   odczytów”. **Cisza** liczy się od ostatniego odczytu (czujnik bez odczytów – od startu), także za czas, gdy nadawca nie
+   odczytów”. **Alert baterii jest domyślnie wyłączony** (`sensors.low_battery_alert`, `SensorConfig.LowBatteryAlert`;
+   włącza go właściciel przy czujniku): DP15 to szacunek zaniżany pod obciążeniem radia, czujniki tygodniami pracują przy
+   kilkunastu procentach, a czujnik, który padnie, i tak da „brak odczytów”. Próg `lowBatteryPercent` działa zawsze –
+   podświetla baterię (pulpit, strona czujnika, raport, panel). Baza pilnuje tego sama: `alert_open` nie otwiera alertu
+   baterii czujnika z wyłączonym alertem (`created = false`, `alert = null`), więc nie otworzy go też nadawca, który pola
+   nie zna; otwarty alert po wyłączeniu nadawca zamyka bez maila. **Cisza** liczy się od ostatniego odczytu (czujnik bez odczytów – od startu), także za czas, gdy nadawca nie
    działał; po starcie nadawcy i po przerwie w przeliczaniu alertów dłuższej niż 10 min (uśpienie, długo bez blokady) jest
    jednak 30 min okresu ochronnego (`SilenceGrace`) – nowy alert o ciszy nie powstaje, a otwarty trwa. Bez tego komputer
    włączony po nocy wysyłałby alerty, zanim zdąży cokolwiek odczytać; liczenie ciszy dopiero od startu odrzucone – martwy

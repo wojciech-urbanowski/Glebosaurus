@@ -55,6 +55,8 @@ public sealed class ConfigContractTests(CloudDatabase db)
         new Case("kolejne odczyty 0", false, m => Sensor(m)["consecutiveReadings"] = 0),
         new Case("kolejne odczyty 11", false, m => Sensor(m)["consecutiveReadings"] = 11),
         new Case("słaba bateria 101", false, m => Sensor(m)["lowBatteryPercent"] = 101),
+        new Case("alert baterii włączony", true, m => Sensor(m)["lowBatteryAlert"] = true),
+        new Case("alert baterii jako tekst", false, m => Sensor(m)["lowBatteryAlert"] = "tak"),
         new Case("cisza po 0 h", false, m => Sensor(m)["silentAfterHours"] = 0),
         new Case("odstęp czujnika < 0,5", false, m => Sensor(m)["readIntervalMinutes"] = 0.4),
         new Case("UUID 15 znaków", false, m => Tuya(m)["uuid"] = "0123456789abcde"),
@@ -162,7 +164,7 @@ public sealed class ConfigContractTests(CloudDatabase db)
             var sensor = node!.AsObject();
             var options = new JsonObject();
             foreach (var key in new[] { "readIntervalMinutes", "wateringBelowPercent", "wateringClearAbovePercent", "consecutiveReadings",
-                                        "lowBatteryPercent", "silentAfterHours" })
+                                        "lowBatteryPercent", "lowBatteryAlert", "silentAfterHours" })
                 if (sensor[key] is { } value) options[key] = value.DeepClone();
             await owner.CallAsync("owner_sensor_add", ("p_version", await owner.VersionAsync()), ("p_id", sensor["id"]!.GetValue<string>()),
                 ("p_name", sensor["name"]?.GetValue<string>()), ("p_credentials", sensor["tuya"]!.DeepClone()), ("p_options", options));

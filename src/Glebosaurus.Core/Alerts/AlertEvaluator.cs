@@ -36,8 +36,9 @@ public static class AlertEvaluator
                 latest is { } m ? $"wilgotność gleby {m}% (próg {sensor.WateringBelowPercent}%)" : "wilgotność gleby poniżej progu"));
         }
 
+        // Alert baterii tylko włączony przy czujniku; otwarty przy wyłączonym wypada z listy, więc nadawca go zamyka (bez maila).
         var battery = recentNewestFirst.Where(r => r.BatteryPercent is not null).ToList();
-        if (Needed(battery.Select(r => r.BatteryPercent!.Value).ToList(), Math.Max(2, sensor.ConsecutiveReadings),
+        if (sensor.LowBatteryAlert && Needed(battery.Select(r => r.BatteryPercent!.Value).ToList(), Math.Max(2, sensor.ConsecutiveReadings),
                 open.Contains(AlertKind.LowBattery), below: sensor.LowBatteryPercent + 1, clearAbove: sensor.LowBatteryPercent + BatteryHysteresisPercent))
         {
             var latest = battery.FirstOrDefault()?.BatteryPercent;

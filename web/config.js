@@ -248,6 +248,8 @@ function sensorOptionFields(sensor) {
   const clear = numberInput(sensor ? sensor.wateringClearAbovePercent : 35);
   const consecutive = numberInput(sensor ? sensor.consecutiveReadings : 2);
   const battery = numberInput(sensor ? sensor.lowBatteryPercent : 18);
+  const batteryAlert = checkbox('Alert „słaba bateria” (bez niego próg tylko podświetla baterię; martwy czujnik i tak da ' +
+    '„brak odczytów”)', sensor ? sensor.lowBatteryAlert : false);
   const silent = numberInput(sensor ? sensor.silentAfterHours : 6);
   const interval = numberInput(sensor ? sensor.readIntervalMinutes : null, { required: false });
   interval.placeholder = `wspólny (${minutesLabel(config.settings.readIntervalMinutes)})`;
@@ -259,6 +261,7 @@ function sensorOptionFields(sensor) {
     h('div', 'field-row',
       field('Odczyty z rzędu', consecutive, '1–10 poniżej progu, zanim pójdzie alert.'),
       field('Słaba bateria od (%)', battery)),
+    batteryAlert.element,
     h('div', 'field-row',
       field('Cisza po (godz.)', silent, 'Alert, gdy tyle godzin bez odczytu.'),
       field('Odstęp odczytów (min)', interval, 'Puste – wspólny.'))
@@ -269,6 +272,7 @@ function sensorOptionFields(sensor) {
     wateringClearAbovePercent: requireNumber(clear, 'Koniec alertu od', { integer: true }),
     consecutiveReadings: requireNumber(consecutive, 'Odczyty z rzędu', { integer: true }),
     lowBatteryPercent: requireNumber(battery, 'Słaba bateria od', { integer: true }),
+    lowBatteryAlert: batteryAlert.box.checked,
     silentAfterHours: requireNumber(silent, 'Cisza po'),
     readIntervalMinutes: requireNumber(interval, 'Odstęp odczytów', { optional: true })
   });
@@ -277,7 +281,8 @@ function sensorOptionFields(sensor) {
 
 function sensorSummary(sensor) {
   return `podlać < ${sensor.wateringBelowPercent}% (koniec od ${sensor.wateringClearAbovePercent}%), ${sensor.consecutiveReadings} ` +
-    `${plural(sensor.consecutiveReadings, 'odczyt', 'odczyty', 'odczytów')} z rzędu · bateria ≤ ${sensor.lowBatteryPercent}% · ` +
+    `${plural(sensor.consecutiveReadings, 'odczyt', 'odczyty', 'odczytów')} z rzędu · bateria ≤ ${sensor.lowBatteryPercent}% ` +
+    `(${sensor.lowBatteryAlert ? 'z alertem' : 'bez alertu'}) · ` +
     `cisza > ${num1.format(sensor.silentAfterHours).replace(',0', '')} godz. · odczyt co ${sensor.readIntervalMinutes ? minutesLabel(sensor.readIntervalMinutes) : `${minutesLabel(config.settings.readIntervalMinutes)} (wspólny)`}`;
 }
 

@@ -202,8 +202,17 @@ public sealed class SensorConfig
 
     public int ConsecutiveReadings { get; set; } = 2;
 
-    /// <summary>Alert „słaba bateria”, gdy wskazanie baterii wynosi tyle procent lub mniej.</summary>
+    /// <summary>
+    /// Słaba bateria, gdy wskazanie baterii wynosi tyle procent lub mniej: podświetlenie baterii (pulpit, raport, panel), a przy
+    /// <see cref="LowBatteryAlert"/> także alert.
+    /// </summary>
     public int LowBatteryPercent { get; set; } = 18;
+
+    /// <summary>
+    /// Alert „słaba bateria” (z mailem) – domyślnie wyłączony: wskazanie baterii to szacunek zaniżany pod obciążeniem radia, a
+    /// czujnik, który padnie, i tak da alert „brak odczytów”. Właściciel włącza go przy czujniku na stronie w chmurze.
+    /// </summary>
+    public bool LowBatteryAlert { get; set; }
 
     public bool IsBatteryLow(int batteryPercent) => batteryPercent <= LowBatteryPercent;
 

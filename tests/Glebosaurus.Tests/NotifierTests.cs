@@ -124,6 +124,36 @@ public sealed class NotifierTests
 
     private List<MailMessage> AlertMails() => [.. mail.Sent.Where(m => !m.Subject.Contains("raport", StringComparison.OrdinalIgnoreCase))];
 
+    private void LowBattery(string sensor, int battery = 8)
+    {
+        api.CloudReadings.Add(Fixtures.Reading(sensor, clock.GetUtcNow().AddMinutes(-16), battery: battery));
+        api.CloudReadings.Add(Fixtures.Reading(sensor, clock.GetUtcNow().AddMinutes(-1), battery: battery));
+    }
+
+    [Fact]
+    public async Task LowBatteryAlert_OffByDefault_OpenOneClosesWithoutMail_AndWorksWhenTurnedOn()
+    {
+        // Alert otwarty, zanim alert baterii wyłączono (np. przed migracją 20261213120000).
+        api.Alerts.Add(new CloudAlert(1, "s1", AlertKind.LowBattery, "bateria czujnika 8% (próg 18% lub mniej)", Morning.AddDays(-2),
+            Morning.AddDays(-1), null));
+        Lock();
+        LowBattery("s1");
+        var engine = Engine();
+
+        await engine.CycleAsync(Ct);
+
+        Assert.NotNull(Assert.Single(api.Alerts).ResolvedAt);   // zamknięty…
+        Assert.Empty(mail.Sent);                                // …bez maila (ani przypomnienia)
+
+        config.Config.Sensors[0].LowBatteryAlert = true;        // właściciel włącza alert przy czujniku
+        Advance(5 * Minute);                                    // następne przeliczenie alertów
+        LowBattery("s1");
+        await engine.CycleAsync(Ct);
+
+        Assert.Contains(api.Alerts, a => a is { Kind: AlertKind.LowBattery, ResolvedAt: null });
+        Assert.Single(AlertMails());
+    }
+
     [Fact]
     public async Task AcknowledgedAlert_GetsNoReminder_ButStaysOpen()
     {

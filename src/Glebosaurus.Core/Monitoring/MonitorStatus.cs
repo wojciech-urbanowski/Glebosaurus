@@ -60,6 +60,9 @@ public sealed record SensorStatus(
     /// <summary>Rodzaj czujnika jak w chmurze: <c>tuya</c> albo <c>flower_care</c>.</summary>
     public string Model { get; init; } = SensorModels.Tuya;
 
+    /// <summary>Alert „słaba bateria” włączony; bez niego próg <see cref="LowBatteryPercent"/> tylko podświetla baterię.</summary>
+    public bool LowBatteryAlert { get; init; }
+
     /// <summary>Agent z dzierżawą (tylko on czyta czujnik); null – nikt.</summary>
     public string? Holder { get; init; }
 
@@ -139,7 +142,8 @@ public static class MonitorStatusBuilder
                 open.Where(a => a.SensorId == sensor.Id).Select(a => MailTemplates.KindText(a.Kind)).ToList(),
                 requested, onRequestFrom)
             {
-                Model = sensor.Model == SensorModel.FlowerCare ? SensorModels.FlowerCare : SensorModels.Tuya
+                Model = sensor.Model == SensorModel.FlowerCare ? SensorModels.FlowerCare : SensorModels.Tuya,
+                LowBatteryAlert = sensor.LowBatteryAlert
             });
         }
 

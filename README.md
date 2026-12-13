@@ -286,8 +286,12 @@ urządzenia, a telefon – podgląd na żywo. Każdy agent czyta tylko czujniki,
 agentów czyta ten, który słyszy go najlepiej.
 
 **Alerty:** „czas podlać” (wilgotność poniżej progu przez kilka odczytów z rzędu, wygasa dopiero powyżej progu wygaszenia),
-„słaba bateria”, „brak odczytów” (żadnego odczytu dłużej niż ustawiony czas, domyślnie 6 h – liczone też za czas, gdy
-nadawca był wyłączony; po jego starcie i po uśpieniu jest jednak 30 min na odczyty, zanim taki alert powstanie). Mail o
+„brak odczytów” (żadnego odczytu dłużej niż ustawiony czas, domyślnie 6 h – liczone też za czas, gdy
+nadawca był wyłączony; po jego starcie i po uśpieniu jest jednak 30 min na odczyty, zanim taki alert powstanie) i –
+tylko gdy włączysz go przy czujniku na stronie w chmurze – „słaba bateria”. Ten jest domyślnie wyłączony: wskazanie
+baterii to szacunek zaniżany pod obciążeniem radia (czujniki tygodniami działają przy kilkunastu procentach), a czujnik,
+który naprawdę padnie, i tak da „brak odczytów”. Próg słabej baterii działa zawsze – podświetla baterię na pulpicie, na
+stronie czujnika i w raporcie. Mail o
 nowych alertach idzie od razu (kilka naraz w jednej wiadomości), przypomnienie co ustawioną liczbę godzin. Raporty o
 porach z konfiguracji; spóźniony raport (np. nadawca był wyłączony) jest nadrabiany w ustawionym oknie (domyślnie 3 h). Wilgotność z tanich
 czujników wymaga kalibracji – domyślne progi (25% / 35%) są tylko punktem wyjścia.

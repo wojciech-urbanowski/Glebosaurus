@@ -119,7 +119,8 @@ public sealed class CloudApiClientTests(CloudDatabase db) : IDisposable
         SkipUnlessHttp();
         var ct = TestContext.Current.CancellationToken;
         var setup = new Scenario(db, DateTimeOffset.UtcNow);
-        var sensor = await setup.SensorAsync();
+        var sensor = await setup.SensorAsync(options: new JsonObject { ["lowBatteryAlert"] = true });
+        var quiet = await setup.SensorAsync();      // alert baterii domyślnie wyłączony
         // Blokada nadawcy jest jedna na bazę, a testy z przesuniętym zegarem zostawiają ją „w przyszłości” – tu czas jest prawdziwy.
         await db.AdminAsync("update glebosaurus.leases set holder_id = null, expires_at = null where resource = 'notifier' returning '{}'::text", null);
         var pi = await AgentAsync("pi", canSendMail: true, priority: 1);
@@ -143,10 +144,13 @@ public sealed class CloudApiClientTests(CloudDatabase db) : IDisposable
 
         var opened = await pi.AlertOpenAsync(epoch, sensor, AlertKind.LowBattery, "bateria czujnika 15% (próg 18% lub mniej)", ct);
         Assert.True(opened.Created);
-        Assert.Equal(AlertKind.LowBattery, opened.Alert.Kind);
-        Assert.Contains(await android.AlertListAsync(ct), a => a.Id == opened.Alert.Id);
-        Assert.Equal(1, await pi.AlertNotifiedAsync(epoch, [opened.Alert.Id], ct));
-        Assert.True(await pi.AlertResolveAsync(epoch, opened.Alert.Id, ct));
+        var alert = opened.Alert!;
+        Assert.Equal(AlertKind.LowBattery, alert.Kind);
+        Assert.Contains(await android.AlertListAsync(ct), a => a.Id == alert.Id);
+        Assert.Equal(1, await pi.AlertNotifiedAsync(epoch, [alert.Id], ct));
+        Assert.True(await pi.AlertResolveAsync(epoch, alert.Id, ct));
+        var refused = await pi.AlertOpenAsync(epoch, quiet, AlertKind.LowBattery, "bateria czujnika 15% (próg 18% lub mniej)", ct);
+        Assert.Equal(new AlertOpenResult(false, null), refused);
 
         var day = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-1);
         var text = "07:00:01 info: Monitor startuje – zażółć gęślą jaźń\n";

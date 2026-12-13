@@ -264,7 +264,7 @@ function renderSettings() {
     ['Odczyt co', `${num1.format(s.readIntervalMinutes).replace(',0', '')} min${s.ownReadInterval ? '' : ' (wspólny)'}`],
     ['Podlać poniżej', `${s.wateringBelowPercent}% (${s.consecutiveReadings} ${plural(s.consecutiveReadings, 'odczyt', 'odczyty', 'odczytów')} z rzędu)`],
     ['Alert wygasa od', `${s.wateringClearAbovePercent}%`],
-    ['Słaba bateria przy', `${s.lowBatteryPercent}% lub mniej`],
+    ['Słaba bateria przy', `${s.lowBatteryPercent}% lub mniej (${s.lowBatteryAlert ? 'z alertem' : 'bez alertu'})`],
     ['Brak odczytów po', `${num1.format(s.silentAfterHours).replace(',0', '')} godz.`],
     ['Rodzaj', isFlowerCare(s) ? 'Xiaomi Flower Care (bez klucza, po adresie MAC)' : 'Tuya BLE'],
     ['Adres MAC', s.mac],

@@ -1,4 +1,5 @@
 using Glebosaurus.Core.Alerts;
+using Glebosaurus.Core.Config;
 using Glebosaurus.Core.Domain;
 
 namespace Glebosaurus.Tests;
@@ -12,6 +13,14 @@ public class AlertEvaluatorTests
 
     private static IReadOnlyList<DesiredAlert> Evaluate(IReadOnlyList<StoredReading> recent, params AlertKind[] open) =>
         AlertEvaluator.Evaluate(Fixtures.Sensor(), recent, Fixtures.T0, Now, open.ToHashSet());
+
+    /// <summary>Czujnik z włączonym alertem „słaba bateria” (domyślnie wyłączony).</summary>
+    private static SensorConfig BatterySensor()
+    {
+        var sensor = Fixtures.Sensor();
+        sensor.LowBatteryAlert = true;
+        return sensor;
+    }
 
     [Fact]
     public void SingleLowReadingDoesNotOpenAlert() =>
@@ -51,23 +60,39 @@ public class AlertEvaluatorTests
     public void LowBatteryThresholdIsInclusive(int battery, bool alert)
     {
         var readings = new[] { Fixtures.Reading("s1", Now.AddMinutes(-15), battery: battery), Fixtures.Reading("s1", Now.AddMinutes(-30), battery: battery) };
-        var desired = AlertEvaluator.Evaluate(Fixtures.Sensor(), readings, Fixtures.T0, Now, new HashSet<AlertKind>());
+        var desired = AlertEvaluator.Evaluate(BatterySensor(), readings, Fixtures.T0, Now, new HashSet<AlertKind>());
         Assert.Equal(alert, desired.Any(a => a.Kind == AlertKind.LowBattery));
         Assert.Equal(alert, Fixtures.Sensor().IsBatteryLow(battery));
     }
 
     [Fact]
+    public void LowBatteryAlertIsOffByDefault_ButThresholdStillMarksBatteryLow()
+    {
+        var sensor = Fixtures.Sensor();
+        Assert.False(sensor.LowBatteryAlert);
+        var readings = new[] { Fixtures.Reading("s1", Now.AddMinutes(-15), battery: 5), Fixtures.Reading("s1", Now.AddMinutes(-30), battery: 6) };
+
+        Assert.DoesNotContain(AlertEvaluator.Evaluate(sensor, readings, Fixtures.T0, Now, new HashSet<AlertKind>()), a => a.Kind == AlertKind.LowBattery);
+        Assert.True(sensor.IsBatteryLow(5));    // podświetlenie baterii (pulpit, raport, panel) zostaje
+
+        // Alert otwarty, zanim go wyłączono, wypada z listy – nadawca go zamyka.
+        var open = new HashSet<AlertKind> { AlertKind.LowBattery };
+        Assert.DoesNotContain(AlertEvaluator.Evaluate(sensor, readings, Fixtures.T0, Now, open), a => a.Kind == AlertKind.LowBattery);
+    }
+
+    [Fact]
     public void LowBatteryNeedsTwoReadingsAndUsesWiderHysteresis()
     {
+        var sensor = BatterySensor();
         var low = new[] { Fixtures.Reading("s1", Now.AddMinutes(-15), battery: 15), Fixtures.Reading("s1", Now.AddMinutes(-30), battery: 18) };
-        Assert.Contains(AlertEvaluator.Evaluate(Fixtures.Sensor(), low, Fixtures.T0, Now, new HashSet<AlertKind>()), a => a.Kind == AlertKind.LowBattery);
+        Assert.Contains(AlertEvaluator.Evaluate(sensor, low, Fixtures.T0, Now, new HashSet<AlertKind>()), a => a.Kind == AlertKind.LowBattery);
 
         var recovering = new[] { Fixtures.Reading("s1", Now.AddMinutes(-15), battery: 25), Fixtures.Reading("s1", Now.AddMinutes(-30), battery: 15) };
         var open = new HashSet<AlertKind> { AlertKind.LowBattery };
-        Assert.Contains(AlertEvaluator.Evaluate(Fixtures.Sensor(), recovering, Fixtures.T0, Now, open), a => a.Kind == AlertKind.LowBattery); // 25% < 18% + 10%
+        Assert.Contains(AlertEvaluator.Evaluate(sensor, recovering, Fixtures.T0, Now, open), a => a.Kind == AlertKind.LowBattery); // 25% < 18% + 10%
 
         var recovered = new[] { Fixtures.Reading("s1", Now.AddMinutes(-15), battery: 30), Fixtures.Reading("s1", Now.AddMinutes(-30), battery: 15) };
-        Assert.DoesNotContain(AlertEvaluator.Evaluate(Fixtures.Sensor(), recovered, Fixtures.T0, Now, open), a => a.Kind == AlertKind.LowBattery);
+        Assert.DoesNotContain(AlertEvaluator.Evaluate(sensor, recovered, Fixtures.T0, Now, open), a => a.Kind == AlertKind.LowBattery);
     }
 
     [Fact]

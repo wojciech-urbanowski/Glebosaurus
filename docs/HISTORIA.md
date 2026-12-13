@@ -648,6 +648,16 @@ Stan z planu prac z tego dnia (przed usunięciem trybu samodzielnego):
   deploy-pages („No artifacts named github-pages”, jak przy 0.2.11) – pomogło `gh workflow run pages.yml --ref v0.5.1`
   (12:20); `web/` bez zmian od v0.5.0. APK 0.5.1 zbudowany lokalnie, na mi11 nie (użytkownik: „nie teraz”).
   Samoaktualizacja bestia5 i rasp3 – do sprawdzenia.
+- **2026-12-13** – **alert „słaba bateria” domyślnie wyłączony** (na prośbę użytkownika: wystarcza „brak odczytów”,
+  włączy go sobie przy wybranym czujniku). Kolumna `sensors.low_battery_alert` (domyślnie `false`), pole `lowBatteryAlert`
+  w `get_config`, `owner_config`, `owner_sensor` i ustawieniach czujnika (zmiana bez klucza – bez zmian, żeby stara strona
+  nie wyłączyła włączonego); migracja `20261213120000_battery_alert_off` wyłącza alert we wszystkich czujnikach i zamyka
+  otwarte alerty baterii, a `alert_open` nie otwiera alertu baterii przy wyłączonym ustawieniu (`created = false`,
+  `alert = null` – nadawca 0.5.1 czyta tylko `created`), więc na produkcji zmiana zadziała od migracji. Nadawca z nowym
+  kodem nie liczy alertu baterii przy wyłączonym ustawieniu i zamyka otwarty bez maila; próg baterii dalej podświetla
+  baterię (pulpit, strona czujnika, raport, panel). Na stronie pole wyboru w edytorze czujnika, `REQUIRED_MIGRATION`
+  podbite. Testy bez chmury zielone; **testów SQL nie uruchomiono** – pooler próbnego projektu odpowiada
+  „tenant/user … not found” (prawdopodobnie projekt wstrzymany na darmowym planie). Prawdziwy projekt bez migracji.
 
 ## Tryb samodzielny i przejście na chmurę (0.1.0–0.2.1)
 

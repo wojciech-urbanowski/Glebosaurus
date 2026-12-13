@@ -87,7 +87,7 @@ static class Demo
 static class Seed
 {
     private sealed record Plant(string Id, string Name, bool Outdoor, double Start, double DryPerDay, int Battery, bool Phone,
-        int WateringBelow = 25, double DryDays = 0, bool FlowerCare = false);
+        int WateringBelow = 25, double DryDays = 0, bool FlowerCare = false, bool BatteryAlert = false);
 
     private sealed record Agent(string Name, string Token);
 
@@ -96,7 +96,7 @@ static class Seed
         new("monstera", "Monstera w salonie", false, 58, 3.5, 82, false),
         new("ziola", "Zioła na parapecie", false, 60, 8.5, 64, false, DryDays: 4.5),
         new("cisy", "Cisy przy tarasie", true, 52, 2.2, 71, true, WateringBelow: 30),
-        new("hortensje", "Hortensje niskie", true, 44, 1.8, 12, false),
+        new("hortensje", "Hortensje niskie", true, 44, 1.8, 12, false, BatteryAlert: true),
         new("trawa", "Trawa ozdobna", true, 40, 2.5, 55, true),
         new("fikus", "Fikus przy oknie", false, 50, 3.0, 90, false, WateringBelow: 20, FlowerCare: true)
     ];
@@ -123,7 +123,10 @@ static class Seed
             var plant = Plants[i];
             var mac = $"AA:00:00:00:00:0{i + 1}";
             await ExecAsync(data, "select glebosaurus.admin_sensor_upsert(@id, @name, @mac, @o::jsonb)", ("id", plant.Id), ("name", plant.Name),
-                ("mac", mac), ("o", new JsonObject { ["enabled"] = true, ["wateringBelowPercent"] = plant.WateringBelow }.ToJsonString()));
+                ("mac", mac), ("o", new JsonObject
+                {
+                    ["enabled"] = true, ["wateringBelowPercent"] = plant.WateringBelow, ["lowBatteryAlert"] = plant.BatteryAlert
+                }.ToJsonString()));
             if (plant.FlowerCare)
             {
                 // Xiaomi Flower Care: bez klucza, tylko rodzaj czujnika.

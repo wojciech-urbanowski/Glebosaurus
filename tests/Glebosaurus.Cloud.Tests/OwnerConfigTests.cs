@@ -97,6 +97,49 @@ public sealed class OwnerConfigTests(CloudDatabase db)
         Assert.Equal(newMac, sensor.GetProperty("mac").GetString());
     }
 
+    /// <summary>
+    /// Alert „słaba bateria” (migracja 20261213120000): domyślnie wyłączony przy każdym sposobie dodania czujnika (plik klucza,
+    /// Flower Care, wstawienie z wartościami domyślnymi kolumn jak przy parowaniu zdalnym), włączany i wyłączany zmianą czujnika;
+    /// zmiana bez klucza (strona sprzed migracji) go nie rusza. Pole widzą agenci, edytor i strona czujnika.
+    /// </summary>
+    [Fact]
+    public async Task LowBatteryAlert_OffByDefault_ChangedByUpdate_KeptWhenKeyMissing()
+    {
+        db.SkipIfUnavailable();
+        var s = new Scenario(db, CloudDatabase.NextTime());
+        var owner = await s.OwnerAsync();
+        var agent = await s.AgentAsync("bat");
+        var fromFile = Scenario.Unique("bat");
+        await AddAsync(owner, await VersionAsync(owner), fromFile, Scenario.Credentials(Scenario.RandomMac()));
+        var flower = Scenario.Unique("batfc");
+        await db.OwnerAsync("owner_sensor_add_flower_care", owner, null, ("p_version", await VersionAsync(owner)), ("p_id", flower),
+            ("p_name", "Fikus"), ("p_mac", Scenario.RandomMac()), ("p_options", new JsonObject { ["lowBatteryAlert"] = true }));
+        var byDefaults = await s.SensorAsync("batdef");
+
+        async Task<bool> ForAgent(string id) => (await db.AgentAsync("get_config", s.T0, ("p_token", agent.Token))).GetProperty("sensors")
+            .EnumerateArray().Single(x => x.GetProperty("id").GetString() == id).GetProperty("lowBatteryAlert").GetBoolean();
+        async Task Update(string id, JsonObject options) => await db.OwnerAsync("owner_sensor_update", owner, null,
+            ("p_version", await VersionAsync(owner)), ("p_id", id), ("p_name", "Czujnik " + id), ("p_options", options));
+
+        Assert.False(await ForAgent(fromFile));
+        Assert.False(await ForAgent(byDefaults));
+        Assert.True(await ForAgent(flower));
+
+        await Update(fromFile, new JsonObject { ["lowBatteryAlert"] = true });
+        Assert.True(await ForAgent(fromFile));
+        Assert.True((await db.OwnerAsync("owner_config", owner)).GetProperty("sensors").EnumerateArray()
+            .Single(x => x.GetProperty("id").GetString() == fromFile).GetProperty("lowBatteryAlert").GetBoolean());
+        Assert.True((await db.OwnerAsync("owner_sensor", owner, null, ("p_id", fromFile))).GetProperty("sensor")
+            .GetProperty("lowBatteryAlert").GetBoolean());
+
+        await Update(fromFile, new JsonObject { ["lowBatteryPercent"] = 25 });     // strona sprzed migracji – bez klucza
+        Assert.True(await ForAgent(fromFile));
+
+        await Update(fromFile, new JsonObject { ["lowBatteryAlert"] = false });
+        Assert.False(await ForAgent(fromFile));
+        await Scenario.FailsAsync("22023", () => Update(fromFile, new JsonObject { ["lowBatteryAlert"] = "tak" }));
+    }
+
     [Fact]
     public async Task Archive_HidesSensorFromAgentsAndDashboard_KeepsHistory_AndRestoreBringsItBackDisabled()
     {

@@ -179,6 +179,10 @@ public sealed record CloudSensor(string Id, string Name, string Mac, bool Enable
     /// <summary>Alerty mailowe czujnika wyciszone do tej chwili (strona w chmurze).</summary>
     public DateTimeOffset? AlertsMutedUntil { get; init; }
 
+    /// <summary>Alert „słaba bateria” włączony przy czujniku; null – baza sprzed migracji 20261213120000, czyli wyłączony
+    /// (domyślnie alert baterii jest wyłączony).</summary>
+    public bool? LowBatteryAlert { get; init; }
+
     public override string ToString() => $"CloudSensor {{ Id = {Id}, Name = {Name}, Model = {Model}, Mac = {Mac}, Enabled = {Enabled} }}";
 }
 
@@ -206,7 +210,9 @@ public sealed record CloudAlert(long Id, string Sensor, AlertKind Kind, string D
     public AlertRecord ToRecord() => new(Id, Sensor, Kind, Detail, OpenedAt, LastNotifiedAt, ResolvedAt);
 }
 
-public sealed record AlertOpenResult(bool Created, CloudAlert Alert);
+/// <param name="Alert">Nowy albo już otwarty alert; null, gdy baza go nie otworzyła – alert „słaba bateria” czujnika z
+/// wyłączonym alertem baterii (od migracji 20261213120000).</param>
+public sealed record AlertOpenResult(bool Created, CloudAlert? Alert);
 
 /// <summary>Klucz do wznowienia parowania (<c>pair_key_get</c>) – sekret, więc poza <see cref="ToString"/>.</summary>
 public sealed record PairKey(TuyaCredentials? Credentials)

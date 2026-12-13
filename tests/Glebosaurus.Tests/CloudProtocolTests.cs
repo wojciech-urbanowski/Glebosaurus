@@ -153,6 +153,40 @@ public sealed class CloudProtocolTests
         Assert.Equal(new DateTimeOffset(2026, 11, 16, 8, 0, 0, TimeSpan.Zero), alert.AcknowledgedAt);
     }
 
+    /// <summary>Alert „słaba bateria” przy czujniku (migracja 20261213120000): bez pola (starsza baza) – wyłączony.</summary>
+    [Fact]
+    public void Config_LowBatteryAlert_MissingMeansOff_AndMapperPassesItOn()
+    {
+        static string Config(string extra) => $$$"""
+            {"protocol": 1, "configVersion": 3, "agent": {"name": "pi", "canSendMail": true, "senderPriority": 1},
+             "settings": {"timeZone": "Europe/Warsaw", "readIntervalMinutes": 15, "scanWindowSeconds": 60, "reportTimes": [],
+                          "reportCatchUpHours": 3, "alertReminderHours": 24, "logRetentionDays": 7},
+             "mail": null,
+             "sensors": [{"id": "cisy", "name": "Cisy", "mac": "DC:23:51:CC:03:C9", "enabled": true, "readIntervalMinutes": null,
+                          "wateringBelowPercent": 25, "wateringClearAbovePercent": 35, "consecutiveReadings": 2, "lowBatteryPercent": 18,
+                          {{{extra}}}"silentAfterHours": 6,
+                          "tuya": {"mac": "DC:23:51:CC:03:C9", "uuid": "07aaad78f40b0a74", "deviceId": "abc", "localKeyHex": "a1b2c3d4e5f6", "productId": "gvygg3m8"}}]}
+            """;
+        SensorConfig Mapped(string extra) =>
+            Assert.Single(CloudConfigMapper.Map(JsonSerializer.Deserialize(Config(extra), CloudJsonContext.Default.CloudConfig)!,
+                new AgentConfig(), DateTimeOffset.UtcNow).Config.Sensors);
+
+        Assert.False(Mapped("").LowBatteryAlert);
+        Assert.False(Mapped("\"lowBatteryAlert\": false, ").LowBatteryAlert);
+        var on = Mapped("\"lowBatteryAlert\": true, ");
+        Assert.True(on.LowBatteryAlert);
+        Assert.Equal(18, on.LowBatteryPercent);
+    }
+
+    /// <summary>alert_open nie otwiera alertu baterii czujnika z wyłączonym alertem: created = false, alert = null.</summary>
+    [Fact]
+    public void AlertOpen_RefusedBatteryAlert_ReadsAsNotCreated()
+    {
+        var refused = JsonSerializer.Deserialize("""{"created": false, "alert": null}""", CloudJsonContext.Default.AlertOpenResult)!;
+        Assert.False(refused.Created);
+        Assert.Null(refused.Alert);
+    }
+
     [Fact]
     public void Secrets_StayOutOfToString()
     {

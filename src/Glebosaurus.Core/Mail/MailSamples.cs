@@ -18,7 +18,8 @@ public static class MailSamples
         var name = $"{monitorName} (przykład)";
 
         var monstera = new SensorConfig { Id = "monstera", Name = "Monstera w salonie" };
-        var fikus = new SensorConfig { Id = "fikus", Name = "Fikus" };
+        // Fikus ma włączony alert „słaba bateria” (domyślnie wyłączony – wtedy tylko żółta bateria na kafelku).
+        var fikus = new SensorConfig { Id = "fikus", Name = "Fikus", LowBatteryAlert = true };
         // Paproć ma czujnik Xiaomi Flower Care – w karcie także światło i żyzność.
         var papro = new SensorConfig { Id = "paprot", Name = "Paproć w kuchni", Model = SensorModel.FlowerCare, Mac = "5C:85:7E:00:00:01" };
         var cisy = new SensorConfig { Id = "cisy", Name = "Cisy" };
@@ -59,7 +60,7 @@ public static class MailSamples
     /// </summary>
     public static MailMessage MutedReport(IReadOnlyList<string> to, string monitorName, DateTimeOffset now, TimeZoneInfo zone)
     {
-        var fikus = new SensorConfig { Id = "fikus", Name = "Fikus", AlertsMutedUntil = now.AddDays(2) };
+        var fikus = new SensorConfig { Id = "fikus", Name = "Fikus", LowBatteryAlert = true, AlertsMutedUntil = now.AddDays(2) };
         var papro = new SensorConfig { Id = "paprot", Name = "Paproć w kuchni" };
         var snapshots = new List<SensorSnapshot>
         {

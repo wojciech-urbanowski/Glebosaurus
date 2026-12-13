@@ -130,6 +130,7 @@ public static class CloudConfigMapper
         config.WateringClearAbovePercent = sensor.WateringClearAbovePercent;
         config.ConsecutiveReadings = sensor.ConsecutiveReadings;
         config.LowBatteryPercent = sensor.LowBatteryPercent;
+        config.LowBatteryAlert = sensor.LowBatteryAlert ?? false;
         config.SilentAfterHours = sensor.SilentAfterHours;
         config.AlertsMutedUntil = sensor.AlertsMutedUntil;
         return config;

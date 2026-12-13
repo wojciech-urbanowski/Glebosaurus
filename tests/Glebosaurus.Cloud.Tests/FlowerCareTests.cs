@@ -36,6 +36,7 @@ public sealed class FlowerCareTests(CloudDatabase db)
         Assert.Equal(("flower_care", mac, 20), (forAgent.GetProperty("model").GetString(), forAgent.GetProperty("mac").GetString(),
             forAgent.GetProperty("wateringBelowPercent").GetInt32()));
         Assert.Equal(JsonValueKind.Null, forAgent.GetProperty("tuya").ValueKind);
+        Assert.False(forAgent.GetProperty("lowBatteryAlert").GetBoolean());     // alert baterii domyślnie wyłączony
         var tuyaSensor = await s.SensorAsync("tuya");
         Assert.Equal("tuya", ById((await db.AgentAsync("get_config", s.T0, ("p_token", agent.Token))).GetProperty("sensors"), tuyaSensor)
             .GetProperty("model").GetString());
