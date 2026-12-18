@@ -696,6 +696,13 @@ Stan z planu prac z tego dnia (przed usunięciem trybu samodzielnego):
   statystykach Androida Glebosaurus ma 12.7 mAh z ok. 3430 mAh (blokada uśpienia 4 doby 9 godz.), Bluetooth jako całość
   183 mAh; większości zużycia Android nie przypisał. Po podłączeniu ładowarki telefon wstał o 10:45, a agent 0.5.0 sam po
   `BOOT_COMPLETED` o 10:46:41; o 10:50 odczytał Laurowiśnię wejście (−85 dBm) i Alpinarium (−79 dBm).
+- **2026-12-18** – **wydanie 0.5.3** (na prośbę użytkownika: Shiny.BluetoothLE 7.3.2 i MailKit 5.1.1 na bestia5 i rasp3;
+  bez zmian w kodzie i bez migracji). Testy rozwiązania zielone (785, 145 pominiętych), CI zielone na 82675c9. Tag
+  `v0.5.3` – „Wydanie” zielone, opublikowane o 10:17 UTC jako najnowsze (paczka Windows 61.6 MB, linux-arm64 4.2 MB, oba
+  skrypty, `SHA256SUMS` zgodne z sumami plików na GitHubie; bez APK). „Strona w chmurze” z tagu wdrożona od razu
+  (`REQUIRED_MIGRATION` bez zmian). Dla agentów to przejście z Shiny 7.2.2 na 7.3.2 – bez próby na sprzęcie, bo kod BLE
+  się nie zmienił. bestia5 w chwili wydania pracował na 0.5.2 (samoaktualizacja z 0.5.1 ✔ 2026-12-14 o 16:25, przy starcie
+  usługi). mi11 zostaje na APK 0.5.2 (nie używa tych pakietów). Samoaktualizacja bestia5 i rasp3 do 0.5.3 – do sprawdzenia.
 
 ## Tryb samodzielny i przejście na chmurę (0.1.0–0.2.1)
 
