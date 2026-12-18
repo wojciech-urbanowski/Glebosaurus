@@ -679,6 +679,23 @@ Stan z planu prac z tego dnia (przed usunięciem trybu samodzielnego):
   Xamarin.GooglePlayServices.Code.Scanner 116.1.0.17 → 116.1.0.18 (z 2026-12-10, zależności Google DataTransport 5.0.0);
   reszta pakietów i .NET 11.0.1 / SDK 11.0.101 najnowsze. Testy zielone (785), APK zbudowany – plik
   `publish/android/Glebosaurus-0.5.2-android.apk` jest już z nowym skanerem, nie z tagu.
+- **2026-12-18** – **przegląd pakietów** (na prośbę użytkownika, wersje według API NuGet): Shiny.BluetoothLE i .Linux
+  7.3.1 → 7.3.2 (porównanie na GitHubie – zmiany tylko w AirPlay i mDNS z Shiny.Net.Discovery, kod BLE bez zmian),
+  MailKit 5.1.0 → 5.1.1 (z 2026-12-16, z MimeKit.Core 5.1.1; poprawki bezpieczeństwa: SNI przez proxy HTTPS, limit
+  iteracji SCRAM, rozłączenie SMTP po anulowanym uwierzytelnianiu – `GmailSender` łączy się bez proxy i na każdy mail
+  osobno, więc zachowanie się nie zmienia; prawdziwej wysyłki nie próbowano). Reszta pakietów NuGet, .NET 11.0.1 /
+  SDK 11.0.101, obciążenie android 37.2.65, qrcode-generator 2.0.4 i akcje GitHuba – najnowsze. Testy zielone (785,
+  145 pominiętych). APK nie korzysta z Shiny ani MailKit; czysty build z `main` – `Glebosaurus-0.5.2-android.apk`
+  (16.5 MB) – różni się od APK 0.5.0 na mi11 runtime 11.0.1, skanerem QR 116.1.0.18 i zmianami Core z 0.5.1–0.5.2.
+- **2026-12-18** – **APK 0.5.2 na mi11** (z 0.5.0, na prośbę użytkownika): `adb install -r` o 10:51:08, po zamknięciu
+  ostatniego połączenia GATT. Agent wstał sam po `MY_PACKAGE_REPLACED` o 10:51:09 jako 0.5.2, sekrety z Android Keystore
+  odczytane (rejestracja została), konfiguracja wersja 79, bez awarii agenta. Pierwszy cykl na 0.5.2 o 10:53: Cisy
+  (−85 dBm), Laurowiśnia szafka (−89 dBm, bateria czujnika 9%) i Hortensje nowe (−84 dBm), trzy połączenia bez błędów GATT.
+  Przy okazji **bateria i restart na 0.5.0**: telefon pracował bez ładowarki od 2026-12-13 10:13 (100%) do 2026-12-18
+  09:37 (1%, wyłączenie – `low-battery`), czyli 4 doby 23 godz. – ok. 20% na dobę, przy akumulatorze 2–27 °C. W
+  statystykach Androida Glebosaurus ma 12.7 mAh z ok. 3430 mAh (blokada uśpienia 4 doby 9 godz.), Bluetooth jako całość
+  183 mAh; większości zużycia Android nie przypisał. Po podłączeniu ładowarki telefon wstał o 10:45, a agent 0.5.0 sam po
+  `BOOT_COMPLETED` o 10:46:41; o 10:50 odczytał Laurowiśnię wejście (−85 dBm) i Alpinarium (−79 dBm).
 
 ## Tryb samodzielny i przejście na chmurę (0.1.0–0.2.1)
 
