@@ -702,7 +702,24 @@ Stan z planu prac z tego dnia (przed usunięciem trybu samodzielnego):
   skrypty, `SHA256SUMS` zgodne z sumami plików na GitHubie; bez APK). „Strona w chmurze” z tagu wdrożona od razu
   (`REQUIRED_MIGRATION` bez zmian). Dla agentów to przejście z Shiny 7.2.2 na 7.3.2 – bez próby na sprzęcie, bo kod BLE
   się nie zmienił. bestia5 w chwili wydania pracował na 0.5.2 (samoaktualizacja z 0.5.1 ✔ 2026-12-14 o 16:25, przy starcie
-  usługi). mi11 zostaje na APK 0.5.2 (nie używa tych pakietów). Samoaktualizacja bestia5 i rasp3 do 0.5.3 – do sprawdzenia.
+  usługi). mi11 zostaje na APK 0.5.2 (nie używa tych pakietów). Samoaktualizacja bestia5 do 0.5.3 ✔ 2026-12-19 o 09:32
+  (przy starcie usługi); rasp3 – do sprawdzenia.
+- **2026-12-23** – **przegląd pakietów** (na prośbę użytkownika, wersje według API NuGet; do następnego wydania):
+  MailKit 5.1.1 → 5.2.0 (z 2026-12-21, z MimeKit.Core 5.2.0; poprawki bezpieczeństwa w parsowaniu MIME, IMAP, NTLM,
+  TNEF i S/MIME – `GmailSender` tylko wysyła przez SMTP z hasłem aplikacji, więc nas nie dotyczą; prawdziwej wysyłki nie
+  próbowano) i QRCoder 1.9.0 → 1.10.0 (nasze kody wychodzą takie same, moduł w moduł). Reszta pakietów NuGet,
+  .NET 11.0.1 / SDK 11.0.101, manifest android 37.2.65 i główne wersje akcji GitHuba – najnowsze. Testy
+  zielone (785, 145 pominiętych). Kody z `EnrollmentQr.Png` sprawdzone dekoderem OpenCV: 40 z 40 zmyślonych odnośników
+  odczytanych, moduły identyczne jak z 1.9.0. Kod rysowany w konsoli (`EnrollmentQr.Text`, bez `--qr`) ma kolory odwrotne niż PNG –
+  tak samo z QRCoder 1.8.1, 1.9.0 i 1.10.0, wbrew komentarzowi w kodzie; niepoprawione.
+- **2026-12-23** – **APK 0.5.3 na mi11** (z 0.5.2; użytkownik podłączył telefon): zbudowany z `main` (kod taki jak w tagu,
+  16.5 MB; MailKit i QRCoder do APK nie wchodzą), `adb install -r` o 23:02:44, po zamknięciu ostatniego połączenia GATT.
+  Agent wstał sam po `MY_PACKAGE_REPLACED` o 23:02:46, rejestracja została, konfiguracja wersja 79, bez awarii. Pierwszy
+  cykl o 23:05: Cisy (−96 dBm), Trawa (−96 dBm), Laurowiśnia wejście (−89 dBm, status GATT 62 i udane ponowienie) i
+  Zioła (−87 dBm); Laurowiśnia szafka nieodczytana (−101 dBm, dwa razy status GATT 62, potem brak listy usług w 10 s).
+  Przy okazji **bateria na 0.5.2**: od 2026-12-18 13:29 (100%) do 2026-12-23 ok. 11:44 (1%, wyłączenie),
+  czyli 4 doby 22 godz. bez ładowarki – tyle co na 0.5.0. Po podłączeniu telefon wstał o 22:56, a agent sam po
+  `BOOT_COMPLETED`.
 
 ## Tryb samodzielny i przejście na chmurę (0.1.0–0.2.1)
 
