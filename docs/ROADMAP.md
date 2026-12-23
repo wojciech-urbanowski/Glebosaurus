@@ -6,7 +6,7 @@ użycie – [README](../README.md); kiedy co zrobiono i sprawdzono na sprzęcie 
 Wielkości: **S** – dzień lub mniej, **M** – kilka dni, **L** – tydzień lub więcej (przy pracy w wolnych chwilach).
 Stan: ✔ zrobione · ◐ w toku albo częściowo · ○ do zrobienia.
 
-## Stan w skrócie (wersja 0.5.3)
+## Stan w skrócie (wersja 0.5.4)
 
 **Działa i pracuje na co dzień** (u autora: komputer z Windows 11 jako nadawca i telefon z Androidem jako drugi
 zbieracz, 9 czujników):
@@ -32,7 +32,8 @@ zbieracz, 9 czujników):
 - .NET 11 i Shiny.BluetoothLE 7.2.2 (wydanie 0.5.0 z 2026-12-03; Raspberry Pi potrzebuje ASP.NET Core Runtime 11);
   wydanie 0.5.1 z 2026-12-10: runtime .NET 11.0.1 z poprawkami bezpieczeństwa w paczce Windows i w APK, odświeżone
   pakiety NuGet (MailKit 5.1.0); APK 0.5.3 na mi11 od 2026-12-23; wydanie 0.5.3 z 2026-12-18: Shiny.BluetoothLE 7.3.2
-  i MailKit 5.1.1; na `main` do następnego wydania: MailKit 5.2.0 i QRCoder 1.10.0;
+  i MailKit 5.1.1; wydanie 0.5.4 z 2026-12-23: MailKit 5.2.0, QRCoder 1.10.0
+  i kod QR w konsoli we właściwych kolorach;
 - alert „słaba bateria” domyślnie wyłączony, włączany przy czujniku na stronie (wydanie 0.5.2 z 2026-12-13, migracja
   `20261213120000_battery_alert_off` na prawdziwym projekcie od tego dnia – zamknęła otwarty alert baterii); próg baterii
   dalej podświetla baterię;
