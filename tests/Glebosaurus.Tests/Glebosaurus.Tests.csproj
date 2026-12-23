@@ -8,6 +8,8 @@
   <ItemGroup>
     <PackageReference Include="Jint" Version="4.18.2" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <!-- Ta sama wersja co w Glebosaurus.Agent – dla dołączonego niżej EnrollmentQr.cs. -->
+    <PackageReference Include="QRCoder" Version="1.10.0" />
     <PackageReference Include="xunit.v3" Version="4.0.4" />
     <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" />
   </ItemGroup>
@@ -19,6 +21,8 @@
     <ProjectReference Include="..\..\src\Glebosaurus.Web\Glebosaurus.Web.csproj" />
     <ProjectReference Include="..\..\src\Glebosaurus.Cloud\Glebosaurus.Cloud.csproj" />
     <ProjectReference Include="..\..\src\Glebosaurus.Cloud.Admin\Glebosaurus.Cloud.Admin.csproj" />
+    <!-- Jeden plik agenta zamiast całego projektu (ma dwa TFM i bibliotekę BLE). -->
+    <Compile Include="..\..\src\Glebosaurus.Agent\EnrollmentQr.cs" Link="EnrollmentQr.cs" />
     <Using Include="Xunit" />
   </ItemGroup>
 

@@ -711,7 +711,7 @@ Stan z planu prac z tego dnia (przed usunięciem trybu samodzielnego):
   .NET 11.0.1 / SDK 11.0.101, manifest android 37.2.65 i główne wersje akcji GitHuba – najnowsze. Testy
   zielone (785, 145 pominiętych). Kody z `EnrollmentQr.Png` sprawdzone dekoderem OpenCV: 40 z 40 zmyślonych odnośników
   odczytanych, moduły identyczne jak z 1.9.0. Kod rysowany w konsoli (`EnrollmentQr.Text`, bez `--qr`) ma kolory odwrotne niż PNG –
-  tak samo z QRCoder 1.8.1, 1.9.0 i 1.10.0, wbrew komentarzowi w kodzie; niepoprawione.
+  tak samo z QRCoder 1.8.1, 1.9.0 i 1.10.0, wbrew komentarzowi w kodzie; poprawione tego samego dnia (niżej).
 - **2026-12-23** – **APK 0.5.3 na mi11** (z 0.5.2; użytkownik podłączył telefon): zbudowany z `main` (kod taki jak w tagu,
   16.5 MB; MailKit i QRCoder do APK nie wchodzą), `adb install -r` o 23:02:44, po zamknięciu ostatniego połączenia GATT.
   Agent wstał sam po `MY_PACKAGE_REPLACED` o 23:02:46, rejestracja została, konfiguracja wersja 79, bez awarii. Pierwszy
@@ -720,6 +720,11 @@ Stan z planu prac z tego dnia (przed usunięciem trybu samodzielnego):
   Przy okazji **bateria na 0.5.2**: od 2026-12-18 13:29 (100%) do 2026-12-23 ok. 11:44 (1%, wyłączenie),
   czyli 4 doby 22 godz. bez ładowarki – tyle co na 0.5.0. Po podłączeniu telefon wstał o 22:56, a agent sam po
   `BOOT_COMPLETED`.
+- **2026-12-23** – **kod QR w konsoli** (`cloud agent` i `cloud web-link` bez `--qr`; na prośbę użytkownika) ma już właściwe
+  kolory: ciemny kod na jasnym tle w terminalu z ciemnym tłem. Wcześniej bloki rysowały ciemne moduły, więc na ekranie
+  wychodził negatyw. Moduły z konsoli są zgodne z PNG w 40 z 40 zmyślonych odnośników; OpenCV odczytał z konsoli 39 z 40
+  (przed poprawką żadnego). Pilnuje tego `EnrollmentQrTests` (na starym kodzie nie przechodzi); testy zielone (787, 145
+  pominiętych). Skanowanie telefonem z prawdziwego terminala – niesprawdzone. Wejdzie z następnym wydaniem.
 
 ## Tryb samodzielny i przejście na chmurę (0.1.0–0.2.1)
 
