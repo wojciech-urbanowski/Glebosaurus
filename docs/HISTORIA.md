@@ -725,6 +725,12 @@ Stan z planu prac z tego dnia (przed usunięciem trybu samodzielnego):
   wychodził negatyw. Moduły z konsoli są zgodne z PNG w 40 z 40 zmyślonych odnośników; OpenCV odczytał z konsoli 39 z 40
   (przed poprawką żadnego). Pilnuje tego `EnrollmentQrTests` (na starym kodzie nie przechodzi); testy zielone (787, 145
   pominiętych). Skanowanie telefonem z prawdziwego terminala – niesprawdzone. Wejdzie z następnym wydaniem.
+- **2026-12-23** – **wydanie 0.5.4** (na prośbę użytkownika: MailKit 5.2.0, QRCoder 1.10.0 i kod QR w konsoli z wpisów
+  wyżej; bez migracji). Testy rozwiązania zielone (787, 145 pominiętych), CI zielone na 5e65451. Tag `v0.5.4` – „Wydanie”
+  zielone, opublikowane o 22:31 UTC jako najnowsze (paczka Windows 61.7 MB, linux-arm64 4.2 MB, oba skrypty, `SHA256SUMS`
+  zgodne z sumami plików na GitHubie; bez APK). „Strona w chmurze” z tagu wdrożona od razu (`REQUIRED_MIGRATION` bez
+  zmian). Kod BLE bez zmian, więc bez próby na sprzęcie; prawdziwego maila z MailKit 5.2.0 jeszcze nie było. mi11 zostaje
+  na APK 0.5.3 (nie używa tych pakietów). Samoaktualizacja bestia5 i rasp3 do 0.5.4 – do sprawdzenia.
 
 ## Tryb samodzielny i przejście na chmurę (0.1.0–0.2.1)
 
